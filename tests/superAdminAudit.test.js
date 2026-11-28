@@ -55,7 +55,9 @@ before(async () => {
   });
 
   ({ AuthContext } = await viteServer.ssrLoadModule('/src/context/AuthContext.jsx'));
-  AppRoutes = (await viteServer.ssrLoadModule('/src/routes/AppRoutes.jsx')).default;
+  const routesModule = await viteServer.ssrLoadModule('/src/routes/AppRoutes.jsx');
+  AppRoutes = routesModule.default;
+  await routesModule.preloadAppRoutes();
   ({ USER_ROLES } = await viteServer.ssrLoadModule('/src/services/authService.js'));
   apiClientModule = await viteServer.ssrLoadModule('/src/services/apiClient.js');
   auditConfig = await viteServer.ssrLoadModule('/src/config/super-admin/auditConfig.js');

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useNavigate,
   useParams,
@@ -26,6 +26,10 @@ import {
   formatDateTime,
 } from '../../config/dsa/enquiryConfig';
 import {
+  trackAdminStatusChange,
+  trackEnquiryViewed,
+} from '../../services/analytics';
+import {
   getDsaEnquiryDetail,
   updateDsaEnquiry,
 } from '../../services/dsa/dsaService';
@@ -46,6 +50,7 @@ export default function DsaEnquiryDetailPage() {
   const [isSavingAction, setIsSavingAction] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
+  const lastViewedEnquiryKeyRef = useRef('');
 
   const loadDetail = useCallback(async () => {
     setIsLoading(true);
@@ -54,6 +59,16 @@ export default function DsaEnquiryDetailPage() {
       const record = await getDsaEnquiryDetail(id, sourceHint);
       setEnquiry(record);
       setStatusDraft(record.status || 'new');
+
+      const resolvedSource = record?.source || sourceHint || 'website';
+      const viewKey = `${id}|${resolvedSource}`;
+      if (lastViewedEnquiryKeyRef.current !== viewKey) {
+        lastViewedEnquiryKeyRef.current = viewKey;
+        trackEnquiryViewed({
+          source: resolvedSource,
+          userType: 'dsa',
+        });
+      }
     } catch (err) {
       setError(err?.message || 'Unable to load enquiry details.');
     } finally {
@@ -98,6 +113,7 @@ export default function DsaEnquiryDetailPage() {
 
     setIsSavingAction(true);
     setFeedback(null);
+    const previousStatus = enquiry.status;
     try {
       const res = await updateDsaEnquiry(
         enquiry._id,
@@ -110,6 +126,15 @@ export default function DsaEnquiryDetailPage() {
         type: 'success',
         message: res.message || 'Enquiry updated.',
       });
+      if (payload.status && payload.status !== previousStatus) {
+        trackAdminStatusChange({
+          oldStatus: previousStatus,
+          newStatus: payload.status,
+          actionType: 'detail_status_update',
+          source: enquiry.source || 'website',
+          userType: 'dsa',
+        });
+      }
     } catch (err) {
       setFeedback({
         type: 'error',
@@ -449,6 +474,7 @@ export default function DsaEnquiryDetailPage() {
           enquiry={enquiry}
           onClose={() => setShowEditModal(false)}
           onSave={async (payload) => {
+            const previousStatus = enquiry.status;
             const res = await updateDsaEnquiry(
               enquiry._id,
               payload,
@@ -460,6 +486,15 @@ export default function DsaEnquiryDetailPage() {
               type: 'success',
               message: res.message || 'Enquiry updated successfully.',
             });
+            if (payload.status && payload.status !== previousStatus) {
+              trackAdminStatusChange({
+                oldStatus: previousStatus,
+                newStatus: payload.status,
+                actionType: 'modal_status_update',
+                source: enquiry.source || 'website',
+                userType: 'dsa',
+              });
+            }
           }}
         />
       )}

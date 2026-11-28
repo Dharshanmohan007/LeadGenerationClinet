@@ -1,4 +1,5 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { trackLogin, trackLogout } from '../services/analytics';
 import { registerUnauthorizedHandler } from '../services/apiClient';
 import {
   getCurrentSession,
@@ -24,6 +25,11 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const userRoleRef = useRef(null);
+
+  useEffect(() => {
+    userRoleRef.current = user?.role ?? null;
+  }, [user]);
 
   const checkSession = useCallback(async () => {
     setIsCheckingAuth(true);
@@ -80,6 +86,7 @@ export function AuthProvider({ children }) {
     setSessionExpired(false);
     const authenticatedUser = await loginDsaApi(credentials);
     setUser(authenticatedUser);
+    trackLogin({ userType: USER_ROLES.DSA, method: 'email_password' });
     return authenticatedUser;
   }, []);
 
@@ -87,13 +94,18 @@ export function AuthProvider({ children }) {
     setSessionExpired(false);
     const authenticatedUser = await loginSuperAdminApi(credentials);
     setUser(authenticatedUser);
+    trackLogin({ userType: USER_ROLES.SUPER_ADMIN, method: 'email_password' });
     return authenticatedUser;
   }, []);
 
   const logout = useCallback(async () => {
+    const activeRole = userRoleRef.current;
     await logoutSession();
     setUser(null);
     setSessionExpired(false);
+    if (activeRole) {
+      trackLogout({ userType: activeRole });
+    }
   }, []);
 
   const clearSessionExpired = useCallback(() => {

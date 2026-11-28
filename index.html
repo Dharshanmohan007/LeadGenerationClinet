@@ -4,6 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MUKTIVA | Personal Loan Enquiry</title>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QJ0G2K0TYP"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      window.gtag = gtag;
+      window.__MUKTIVA_GA_ID__ = 'G-QJ0G2K0TYP';
+      window.__MUKTIVA_GA_INITIALIZED_ID__ = 'G-QJ0G2K0TYP';
+      gtag('js', new Date());
+
+      // Disable automatic page views because this is a React SPA.
+      // Page views will be tracked through React Router.
+      gtag('config', 'G-QJ0G2K0TYP', {
+        send_page_view: false
+      });
+    </script>
     <meta
       name="description"
       content="MUKTIVA — Freedom Begins With Financial Clarity. Submit a personal loan enquiry from ₹1 lakh to ₹20 lakh through a simple, transparent three-step process."

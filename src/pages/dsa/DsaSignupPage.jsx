@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import Button from '../../components/common/Button';
 import DsaAuthShell from '../../components/dsa/auth/DsaAuthShell';
 import { evaluatePasswordStrength } from '../../config/dsa/enquiryConfig';
+import { trackSignup } from '../../services/analytics';
 import { signupDsa } from '../../services/authService';
 
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
@@ -76,6 +77,7 @@ export default function DsaSignupPage() {
         confirmPassword: formData.confirmPassword,
         acceptTerms: formData.acceptTerms,
       });
+      trackSignup({ userType: 'dsa', method: 'registration_form' });
       setSuccessMessage(
         response.message ||
           'Your DSA registration has been submitted successfully. Your account will be available after approval by the MUKTIVA administration team.'

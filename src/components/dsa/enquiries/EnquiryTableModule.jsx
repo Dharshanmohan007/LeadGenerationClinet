@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { ENQUIRY_STATUS_OPTIONS } from '../../../config/dsa/enquiryConfig';
+import { trackAdminStatusChange } from '../../../services/analytics';
 import {
   listDsaEnquiries,
   updateDsaEnquiry,
@@ -228,8 +229,16 @@ export default function EnquiryTableModule({
   async function handleQuickStatusChange(item, nextStatus) {
     if (busyRowId || item.status === nextStatus) return;
     setBusyRowId(item._id);
+    const previousStatus = item.status;
     try {
       await updateDsaEnquiry(item._id, { status: nextStatus }, source);
+      trackAdminStatusChange({
+        oldStatus: previousStatus,
+        newStatus: nextStatus,
+        actionType: 'quick_status_update',
+        source,
+        userType: 'dsa',
+      });
       showToast('success', `Updated ${item.referenceId} status.`);
       await fetchRecords();
     } catch (err) {
@@ -854,7 +863,17 @@ export default function EnquiryTableModule({
           enquiry={editingItem}
           onClose={() => setEditingItem(null)}
           onSave={async (payload) => {
+            const previousStatus = editingItem.status;
             await updateDsaEnquiry(editingItem._id, payload, source);
+            if (payload.status && payload.status !== previousStatus) {
+              trackAdminStatusChange({
+                oldStatus: previousStatus,
+                newStatus: payload.status,
+                actionType: 'modal_status_update',
+                source,
+                userType: 'dsa',
+              });
+            }
             showToast('success', `Saved changes to ${editingItem.referenceId}.`);
             await fetchRecords();
           }}

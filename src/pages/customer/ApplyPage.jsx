@@ -12,6 +12,10 @@ import EnquiryStepper from '../../components/enquiry/EnquiryStepper';
 import PersonalDetails from '../../components/enquiry/PersonalDetails';
 import FinancialDetails from '../../components/enquiry/FinancialDetails';
 import ReviewAndConsent from '../../components/enquiry/ReviewAndConsent';
+import {
+  trackEnquiryStart,
+  trackEnquirySubmit,
+} from '../../services/analytics';
 import { submitEnquiry } from '../../services/enquiryService';
 import {
   buildEnquiryPayload,
@@ -36,8 +40,15 @@ export default function ApplyPage() {
   const submitInFlightRef = useRef(false);
   // Ref mirrors latest form values synchronously so immediate blur after change never reads stale state.
   const latestFormDataRef = useRef(INITIAL_ENQUIRY_DATA);
+  // Ref ensures enquiry_form_start / application_start fires once per form session.
+  const hasTrackedFormStartRef = useRef(false);
 
   function handleFieldChange(fieldName, value) {
+    if (!hasTrackedFormStartRef.current) {
+      hasTrackedFormStartRef.current = true;
+      trackEnquiryStart({ formType: 'personal_loan_enquiry' });
+    }
+
     latestFormDataRef.current = {
       ...latestFormDataRef.current,
       [fieldName]: value,
@@ -154,6 +165,8 @@ export default function ApplyPage() {
     try {
       const payload = buildEnquiryPayload(formData);
       const confirmation = await submitEnquiry(payload);
+
+      trackEnquirySubmit({ formType: 'personal_loan_enquiry' });
 
       // Navigate only after actual backend confirmation and reference ID issuance.
       navigate('/application-success', {

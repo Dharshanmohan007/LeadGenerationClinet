@@ -51,11 +51,10 @@ export function AuthProvider({ children }) {
       setUser(currentUser);
       setSessionExpired(false);
     } catch (error) {
-      if (error?.status !== 401) {
+      if (import.meta.env?.DEV && error?.status !== 401) {
         console.warn('[AuthContext] Session verification failed:', {
           status: error?.status ?? null,
           category: error?.category ?? null,
-          message: error?.message,
         });
       }
       setUser(null);

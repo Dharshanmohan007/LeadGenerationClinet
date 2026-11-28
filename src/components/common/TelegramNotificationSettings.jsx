@@ -20,6 +20,10 @@ import {
   requestTelegramLink,
   updateTelegramNotifications,
 } from '../../services/telegramService';
+import {
+  getSafeTelegramLinkingUrl,
+  SAFE_EXTERNAL_LINK_REL,
+} from '../../utils/urlSecurity';
 
 /**
  * Reusable Telegram Notification Settings section for authenticated
@@ -67,7 +71,12 @@ export default function TelegramNotificationSettings() {
 
     try {
       const linkData = await requestTelegramLink();
-      setLinkingInfo(linkData);
+      const safeLinkingUrl = getSafeTelegramLinkingUrl(linkData?.linkingUrl);
+      if (!safeLinkingUrl) {
+        setErrorMessage('Received an invalid Telegram linking URL. Please try again.');
+        return;
+      }
+      setLinkingInfo({ ...linkData, linkingUrl: safeLinkingUrl });
     } catch (error) {
       setErrorMessage(
         error?.message || 'Could not generate a Telegram linking URL.'
@@ -137,10 +146,12 @@ export default function TelegramNotificationSettings() {
     }
   }
 
+  const safeLinkingHref = getSafeTelegramLinkingUrl(linkingInfo?.linkingUrl);
+
   async function handleCopyLink() {
-    if (!linkingInfo?.linkingUrl || !navigator.clipboard) return;
+    if (!safeLinkingHref || !navigator.clipboard) return;
     try {
-      await navigator.clipboard.writeText(linkingInfo.linkingUrl);
+      await navigator.clipboard.writeText(safeLinkingHref);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
@@ -337,7 +348,7 @@ export default function TelegramNotificationSettings() {
 
               <div className="flex flex-col gap-2 rounded-lg border border-lf-line bg-white px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <code className="break-all text-xs font-medium text-lf-navy">
-                  {linkingInfo.linkingUrl}
+                  {safeLinkingHref}
                 </code>
                 <button
                   type="button"
@@ -359,15 +370,17 @@ export default function TelegramNotificationSettings() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={linkingInfo.linkingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-lf-green px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(21,155,119,0.22)] transition-all hover:brightness-95"
-                >
-                  Open Telegram
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
+                {safeLinkingHref && (
+                  <a
+                    href={safeLinkingHref}
+                    target="_blank"
+                    rel={SAFE_EXTERNAL_LINK_REL}
+                    className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-lf-green px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(21,155,119,0.22)] transition-all hover:brightness-95"
+                  >
+                    Open Telegram
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
 
                 <Button
                   variant="outline"

@@ -67,15 +67,25 @@ export default function DsaNotificationsPage() {
   }
 
   async function handleMarkSingleRead(item, refreshBellCount) {
-    await markDsaNotificationRead(item._id);
-    refreshBellCount();
-    await loadNotifications();
+    setError('');
+    try {
+      await markDsaNotificationRead(item._id);
+      refreshBellCount();
+      await loadNotifications();
+    } catch (err) {
+      setError(err?.message || 'Unable to update notification.');
+    }
   }
 
   async function handleMarkAll(refreshBellCount) {
-    await markAllDsaNotificationsRead();
-    refreshBellCount();
-    await loadNotifications();
+    setError('');
+    try {
+      await markAllDsaNotificationsRead();
+      refreshBellCount();
+      await loadNotifications();
+    } catch (err) {
+      setError(err?.message || 'Unable to mark notifications as read.');
+    }
   }
 
   const items = data?.items || [];

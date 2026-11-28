@@ -29,6 +29,8 @@ import DsaProfilePage from '../pages/dsa/DsaProfilePage';
 // Super Admin Portal Pages
 import SuperAdminLoginPage from '../pages/super-admin/SuperAdminLoginPage';
 import SuperAdminDashboardPage from '../pages/super-admin/SuperAdminDashboardPage';
+import SuperAdminAuditLogsPage from '../pages/super-admin/SuperAdminAuditLogsPage';
+import SuperAdminLoginHistoryPage from '../pages/super-admin/SuperAdminLoginHistoryPage';
 import SuperAdminEnquiriesPage from '../pages/super-admin/SuperAdminEnquiriesPage';
 import SuperAdminAdminsPage from '../pages/super-admin/SuperAdminAdminsPage';
 import SuperAdminProfilePage from '../pages/super-admin/SuperAdminProfilePage';
@@ -109,6 +111,14 @@ export default function AppRoutes() {
           <Route
             path="/super-admin/dashboard"
             element={<SuperAdminDashboardPage />}
+          />
+          <Route
+            path="/super-admin/audit-logs"
+            element={<SuperAdminAuditLogsPage />}
+          />
+          <Route
+            path="/super-admin/login-history"
+            element={<SuperAdminLoginHistoryPage />}
           />
           <Route
             path="/super-admin/enquiries"

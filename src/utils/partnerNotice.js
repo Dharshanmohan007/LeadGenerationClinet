@@ -1,3 +1,5 @@
+import { sanitizeExternalUrl } from './urlSecurity';
+
 /**
  * Centralized configuration for the authorized lending/distribution partner notice.
  *
@@ -7,10 +9,12 @@
  * launch, `isConfigured` remains false so the UI explicitly informs visitors and
  * administrators that partner details require configuration before production submission.
  */
-export function getPartnerNoticeConfig() {
-  const configuredName = import.meta.env.VITE_LENDING_PARTNER_NAME?.trim() || '';
-  const configuredNoticeUrl =
-    import.meta.env.VITE_LENDING_PARTNER_NOTICE_URL?.trim() || '';
+export function getPartnerNoticeConfig(env = import.meta.env) {
+  const configuredName = env?.VITE_LENDING_PARTNER_NAME?.trim() || '';
+  const configuredNoticeUrl = sanitizeExternalUrl(
+    env?.VITE_LENDING_PARTNER_NOTICE_URL || '',
+    { allowedProtocols: ['https:'] }
+  );
 
   if (configuredName) {
     return {

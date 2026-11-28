@@ -4,6 +4,7 @@ import { AlertCircle, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import Button from '../../components/common/Button';
 import DsaAuthShell from '../../components/dsa/auth/DsaAuthShell';
 import { useAuth } from '../../hooks/useAuth';
+import { getSafeInternalRedirectPath } from '../../utils/urlSecurity';
 
 export default function DsaLoginPage() {
   const navigate = useNavigate();
@@ -17,7 +18,11 @@ export default function DsaLoginPage() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectTo = location.state?.from?.pathname || '/dsa/dashboard';
+  const redirectTo = getSafeInternalRedirectPath(
+    location.state?.from?.pathname,
+    '/dsa/dashboard',
+    '/dsa'
+  );
 
   async function handleSubmit(event) {
     event.preventDefault();

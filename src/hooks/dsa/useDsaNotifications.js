@@ -62,15 +62,22 @@ export function useDsaNotifications({ enabled = true } = {}) {
   }, []);
 
   const markAllRead = useCallback(async () => {
-    await markAllDsaNotificationsRead();
-    setRecentNotifications((prev) =>
-      prev.map((item) => ({
-        ...item,
-        isRead: true,
-        readAt: item.readAt || new Date().toISOString(),
-      }))
-    );
-    setUnreadCount(0);
+    setDropdownError('');
+    try {
+      await markAllDsaNotificationsRead();
+      setRecentNotifications((prev) =>
+        prev.map((item) => ({
+          ...item,
+          isRead: true,
+          readAt: item.readAt || new Date().toISOString(),
+        }))
+      );
+      setUnreadCount(0);
+    } catch (error) {
+      setDropdownError(
+        error?.message || 'Unable to mark notifications as read right now.'
+      );
+    }
   }, []);
 
   useEffect(() => {

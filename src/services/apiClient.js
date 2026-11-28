@@ -120,14 +120,13 @@ apiClient.interceptors.response.use(
     const isSessionProbe =
       requestUrl === '/auth/me' || requestUrl.endsWith('/auth/me');
 
-    if (!(status === 401 && isSessionProbe)) {
+    if (import.meta.env?.DEV && !(status === 401 && isSessionProbe)) {
+      const cleanPath = resolveRequestTarget(error?.config).split('?')[0];
       console.error('[API Error]', {
         method: (error?.config?.method || 'GET').toUpperCase(),
-        url: resolveRequestTarget(error?.config),
+        path: cleanPath,
         status: status ?? null,
         code: error?.code ?? null,
-        message: error?.message,
-        data: error?.response?.data ?? null,
       });
     }
 
@@ -141,9 +140,40 @@ apiClient.interceptors.response.use(
   }
 );
 
+const INTERNAL_ERROR_PATTERNS = [
+  /<!doctype/i,
+  /<html\b/i,
+  /\n\s+at\s+\S+/i,
+  /\b(?:ReferenceError|TypeError|SyntaxError|CastError|MongoServerError|MongooseError)\b/i,
+  /mongodb(?:\+srv)?:\/\//i,
+];
+
 /**
- * Extracts a safe, diagnostic-friendly error message from Axios, HTTP, CORS,
- * timeout, or network failures without hiding the underlying cause.
+ * Prevents raw HTML error pages, stack traces, or database internals from being
+ * surfaced directly to end users in alert banners.
+ */
+export function sanitizeClientErrorMessage(rawMessage) {
+  if (typeof rawMessage !== 'string') return '';
+  const trimmed = rawMessage.trim();
+  if (!trimmed || trimmed.length > 350) return '';
+  if (INTERNAL_ERROR_PATTERNS.some((pattern) => pattern.test(trimmed))) {
+    return '';
+  }
+  return trimmed;
+}
+
+const HTTP_STATUS_FALLBACK_MESSAGES = {
+  401: 'Your session has expired or your credentials could not be verified. Please sign in again.',
+  403: 'You do not have permission to perform this action.',
+  404: 'The requested resource could not be found.',
+  415: 'Invalid request format. Please refresh the page and try again.',
+  422: 'Please check the submitted details and try again.',
+  429: 'Too many requests in a short period. Please wait a moment and try again.',
+};
+
+/**
+ * Extracts a safe, consistent user-facing error message from Axios, HTTP, CORS,
+ * rate-limit, timeout, or network failures without exposing internal details.
  */
 export function extractApiErrorMessage(
   error,
@@ -156,30 +186,45 @@ export function extractApiErrorMessage(
   }
 
   if (error.response) {
-    const { status, statusText, data, config } = error.response;
+    const { status, data, config } = error.response;
+
+    // Never display raw 5xx internal error details or stack traces to end users.
+    if (status >= 500) {
+      return 'A server error occurred while processing your request. Please try again shortly.';
+    }
 
     if (data && typeof data === 'object') {
       const { message, error: errText, errors } = data;
-      if (typeof message === 'string' && message.trim()) return message;
-      if (typeof errText === 'string' && errText.trim()) return errText;
+      const safePrimary = sanitizeClientErrorMessage(message);
+      if (safePrimary) return safePrimary;
+
+      const safeErrText = sanitizeClientErrorMessage(errText);
+      if (safeErrText) return safeErrText;
+
       if (Array.isArray(errors) && errors.length > 0) {
         const firstError = errors[0];
-        if (typeof firstError === 'string') return firstError;
-        if (typeof firstError?.message === 'string') return firstError.message;
+        const rawFirst =
+          typeof firstError === 'string' ? firstError : firstError?.message;
+        const safeFirst = sanitizeClientErrorMessage(rawFirst);
+        if (safeFirst) return safeFirst;
       }
     }
 
-    if (status === 404) {
-      return `API endpoint not found (HTTP 404) at ${resolveRequestTarget(config)}. Verify VITE_API_BASE_URL includes the /api prefix.`;
+    if (status === 404 && import.meta.env?.DEV) {
+      return `API endpoint not found (HTTP 404) at ${resolveRequestTarget(config).split('?')[0]}. Verify VITE_API_BASE_URL includes the /api prefix.`;
     }
 
-    if (status) {
-      return `Server responded with HTTP ${status}${statusText ? ` (${statusText})` : ''}. Please check backend logs and try again.`;
+    if (HTTP_STATUS_FALLBACK_MESSAGES[status]) {
+      return HTTP_STATUS_FALLBACK_MESSAGES[status];
+    }
+
+    if (status >= 400) {
+      return 'Unable to process this request. Please verify your entries and try again.';
     }
   }
 
   if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-    return 'The request timed out while waiting for the MUKTIVA server. Please check your connection or backend database availability and try again.';
+    return 'The request timed out while waiting for the MUKTIVA server. Please check your connection or try again shortly.';
   }
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -192,13 +237,14 @@ export function extractApiErrorMessage(
       return `This deployed frontend build is still configured to call ${API_BASE_URL}. Update VITE_API_BASE_URL in your Vercel Frontend Environment Variables to your deployed backend URL (ending with /api) and redeploy.`;
     }
     if (isCrossOriginUrl(targetUrl)) {
-      return `Unable to complete the request to ${API_BASE_URL || 'the backend server'}. No response was received (this usually indicates a CORS block, failed preflight, or backend/database outage).`;
+      return `Unable to complete the request to ${API_BASE_URL || 'the backend server'}. No response was received (this usually indicates a CORS block, failed preflight, or temporary service outage).`;
     }
     return 'Unable to reach the MUKTIVA server right now. Please ensure the backend service is running and try again.';
   }
 
-  if (typeof error.message === 'string' && error.message.trim()) {
-    return error.message;
+  const safeDirectMessage = sanitizeClientErrorMessage(error.message);
+  if (safeDirectMessage) {
+    return safeDirectMessage;
   }
 
   return fallbackMessage;

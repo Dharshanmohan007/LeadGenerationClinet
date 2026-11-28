@@ -40,6 +40,7 @@ export default function DsaLayout({
   children,
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -54,8 +55,14 @@ export default function DsaLayout({
     .join('');
 
   async function handleLogout() {
-    await logout();
-    navigate('/dsa/login', { replace: true });
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      navigate('/dsa/login', { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
   }
 
   function renderNavLinks() {
@@ -127,10 +134,11 @@ export default function DsaLayout({
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/15 cursor-pointer"
+            disabled={isLoggingOut}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/15 disabled:opacity-60 cursor-pointer"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            Sign Out
+            {isLoggingOut ? 'Signing Out...' : 'Sign Out'}
           </button>
         </div>
       </aside>
@@ -163,10 +171,11 @@ export default function DsaLayout({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white"
+                disabled={isLoggingOut}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white disabled:opacity-60 cursor-pointer"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
-                Sign Out
+                {isLoggingOut ? 'Signing Out...' : 'Sign Out'}
               </button>
             </div>
           </aside>

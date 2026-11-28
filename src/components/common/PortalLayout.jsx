@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import muktivaEmblem from '../../assets/muktiva-emblem.png';
@@ -10,12 +11,19 @@ export default function PortalLayout({
   navLinks = [],
   children,
 }) {
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
-    await logout();
-    navigate('/', { replace: true });
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      navigate('/', { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
   }
 
   return (
@@ -62,9 +70,15 @@ export default function PortalLayout({
                 {user.name}
               </span>
             )}
-            <Button variant="outline" size="sm" onClick={handleLogout}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              isLoading={isLoggingOut}
+            >
               <LogOut className="h-4 w-4" aria-hidden="true" />
-              Sign Out
+              {isLoggingOut ? 'Signing Out...' : 'Sign Out'}
             </Button>
           </div>
         </div>

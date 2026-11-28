@@ -27,6 +27,8 @@ const ROUTE_TITLE_MAP = {
   '/dsa/profile': 'MUKTIVA | DSA Profile & Settings',
   '/super-admin/login': 'MUKTIVA | Super Admin Sign In',
   '/super-admin/dashboard': 'MUKTIVA | Super Admin Dashboard',
+  '/super-admin/audit-logs': 'MUKTIVA | Super Admin Audit Logs',
+  '/super-admin/login-history': 'MUKTIVA | Super Admin Login History',
   '/super-admin/enquiries': 'MUKTIVA | Super Admin Enquiries',
   '/super-admin/admins': 'MUKTIVA | DSA & Admin Accounts',
   '/super-admin/profile': 'MUKTIVA | Super Admin Profile',

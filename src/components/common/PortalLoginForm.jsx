@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, Info, Lock } from 'lucide-react';
 import muktivaEmblem from '../../assets/muktiva-emblem.png';
 import Button from './Button';
 import { useAuth } from '../../hooks/useAuth';
+import { getSafeInternalRedirectPath } from '../../utils/urlSecurity';
 
 /**
  * Reusable login screen for DSA and Super Admin portals.
@@ -27,8 +28,16 @@ export default function PortalLoginForm({
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectTarget =
-    location.state?.from?.pathname || defaultRedirectPath;
+  const requiredPrefix = defaultRedirectPath?.startsWith('/super-admin')
+    ? '/super-admin'
+    : defaultRedirectPath?.startsWith('/dsa')
+      ? '/dsa'
+      : '';
+  const redirectTarget = getSafeInternalRedirectPath(
+    location.state?.from?.pathname,
+    defaultRedirectPath,
+    requiredPrefix
+  );
 
   async function handleSubmit(event) {
     event.preventDefault();

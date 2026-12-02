@@ -120,8 +120,18 @@ describe('Phase 10: External GA4 Bootstrap, CSP Report-Only & Route Code Splitti
     assert.ok(cspReportOnly, 'CSP should remain in Report-Only mode');
     assert.equal(cspEnforced, undefined);
     assert.ok(
-      cspReportOnly.value.includes("script-src 'self' https://www.googletagmanager.com;")
+      cspReportOnly.value.includes("script-src 'self' https://www.googletagmanager.com")
     );
+    const scriptSrcDirective = cspReportOnly.value
+      .split(';')
+      .map((part) => part.trim())
+      .find((part) => part.startsWith('script-src '));
+    assert.deepEqual(scriptSrcDirective.split(/\s+/), [
+      'script-src',
+      "'self'",
+      'https://www.googletagmanager.com',
+      'https://connect.facebook.net',
+    ]);
 
     // Verify built dist/ includes static ga-init.js and external index.html script tag
     assert.ok(fs.existsSync(path.join(DIST_DIR, 'ga-init.js')));

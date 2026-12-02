@@ -1,7 +1,16 @@
+import { PrivacyConsentProvider } from './context/PrivacyConsentContext';
 import { usePageTracking } from './hooks/usePageTracking';
 import AppRoutes from './routes/AppRoutes';
 
-export default function App() {
+function AppShell() {
   usePageTracking();
   return <AppRoutes />;
+}
+
+export default function App() {
+  return (
+    <PrivacyConsentProvider>
+      <AppShell />
+    </PrivacyConsentProvider>
+  );
 }

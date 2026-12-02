@@ -17,6 +17,7 @@ import {
   trackEnquirySubmit,
 } from '../../services/analytics';
 import { submitEnquiry } from '../../services/enquiryService';
+import { trackMetaLead } from '../../services/metaPixel';
 import {
   buildEnquiryPayload,
   INITIAL_ENQUIRY_DATA,
@@ -25,6 +26,60 @@ import {
   validateEnquiryField,
   validateStepFields,
 } from '../../utils/enquiryValidation';
+
+/**
+ * Validates and submits a completed loan enquiry, triggers GA4 and consent-gated
+ * Meta Lead events only after the backend returns a valid official reference ID,
+ * and navigates to the confirmation screen.
+ */
+export async function submitAndTrackEnquiry({
+  formData,
+  submitEnquiryFn = submitEnquiry,
+  trackGaSubmitFn = trackEnquirySubmit,
+  trackMetaLeadFn = trackMetaLead,
+  navigateFn,
+}) {
+  const validationResult = validateCompleteEnquiry(formData);
+  if (!validationResult.isValid) {
+    return {
+      submitted: false,
+      validationResult,
+    };
+  }
+
+  const payload = buildEnquiryPayload(formData);
+  const confirmation = await submitEnquiryFn(payload);
+
+  const officialReferenceId =
+    typeof confirmation?.referenceId === 'string'
+      ? confirmation.referenceId.trim()
+      : '';
+
+  if (!officialReferenceId) {
+    throw new Error(
+      'Your request reached the server, but no official enquiry reference ID was returned. Please verify with support before resubmitting.'
+    );
+  }
+
+  trackGaSubmitFn({ formType: 'personal_loan_enquiry' });
+  trackMetaLeadFn({ hasReferenceId: true });
+
+  navigateFn?.('/application-success', {
+    replace: true,
+    state: {
+      submissionConfirmed: true,
+      referenceId: officialReferenceId,
+      applicantName: payload.name,
+      message: confirmation?.message,
+    },
+  });
+
+  return {
+    submitted: true,
+    referenceId: officialReferenceId,
+    message: confirmation?.message,
+  };
+}
 
 export default function ApplyPage() {
   const navigate = useNavigate();
@@ -38,6 +93,8 @@ export default function ApplyPage() {
 
   // Ref guard prevents duplicate API calls if the submit button is clicked rapidly.
   const submitInFlightRef = useRef(false);
+  // Ref ensures Lead conversion fires at most once per confirmed form session.
+  const hasTrackedLeadRef = useRef(false);
   // Ref mirrors latest form values synchronously so immediate blur after change never reads stale state.
   const latestFormDataRef = useRef(INITIAL_ENQUIRY_DATA);
   // Ref ensures enquiry_form_start / application_start fires once per form session.
@@ -140,7 +197,9 @@ export default function ApplyPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (submitInFlightRef.current || isSubmitting) return;
+    if (submitInFlightRef.current || isSubmitting || hasTrackedLeadRef.current) {
+      return;
+    }
 
     setApiError('');
     [1, 2, 3].forEach(markStepFieldsTouched);
@@ -163,20 +222,14 @@ export default function ApplyPage() {
     setIsSubmitting(true);
 
     try {
-      const payload = buildEnquiryPayload(formData);
-      const confirmation = await submitEnquiry(payload);
-
-      trackEnquirySubmit({ formType: 'personal_loan_enquiry' });
-
-      // Navigate only after actual backend confirmation and reference ID issuance.
-      navigate('/application-success', {
-        replace: true,
-        state: {
-          submissionConfirmed: true,
-          referenceId: confirmation.referenceId,
-          applicantName: payload.name,
-          message: confirmation.message,
+      await submitAndTrackEnquiry({
+        formData,
+        trackMetaLeadFn: (params) => {
+          if (hasTrackedLeadRef.current) return false;
+          hasTrackedLeadRef.current = true;
+          return trackMetaLead(params);
         },
+        navigateFn: navigate,
       });
     } catch (error) {
       setApiError(

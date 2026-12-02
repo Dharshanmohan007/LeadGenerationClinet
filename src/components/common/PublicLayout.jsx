@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import AdvertisingConsentManager from './AdvertisingConsentManager';
 import Navbar from './Navbar';
 import Footer from './Footer';
 
@@ -31,6 +32,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
+      <AdvertisingConsentManager />
     </div>
   );
 }

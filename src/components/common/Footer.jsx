@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Building2, Clock, Mail, ShieldCheck } from 'lucide-react';
+import { usePrivacyConsent } from '../../context/PrivacyConsentContext';
 import BrandLogo from './BrandLogo';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { openPreferences } = usePrivacyConsent();
 
   return (
     <footer className="bg-lf-footer text-[#aebdcb]">
@@ -97,6 +99,15 @@ export default function Footer() {
                 >
                   Terms and Conditions
                 </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openPreferences}
+                  className="cursor-pointer text-left text-[#aebdcb] transition-colors hover:text-white focus-visible:outline-none focus-visible:underline"
+                >
+                  Privacy Preferences
+                </button>
               </li>
               <li className="border-t border-white/10 pt-2">
                 <Link

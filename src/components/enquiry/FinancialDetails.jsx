@@ -86,7 +86,7 @@ export default function FinancialDetails({
           {/* Company Name / Business Type */}
           <FormField
             id="enquiry-company"
-            label="Which company are you working in?"
+            label="Which company are you working at?"
             required
             error={errors.company}
             subgridRow

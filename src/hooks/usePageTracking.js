@@ -1,11 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import { usePrivacyConsent } from '../context/PrivacyConsentContext';
 import { useAuth } from './useAuth';
 import {
   initializeAnalytics,
   sanitizeAnalyticsPath,
   trackPageView,
 } from '../services/analytics';
+import {
+  hasMetaAdvertisingConsent,
+  isPublicMetaRouteEligible,
+  trackMetaPageView,
+} from '../services/metaPixel';
 import { USER_ROLES } from '../services/authService';
 
 const ROUTE_TITLE_MAP = {
@@ -34,7 +40,7 @@ const ROUTE_TITLE_MAP = {
   '/super-admin/profile': 'MUKTIVA | Super Admin Profile',
 };
 
-function classifyRoute(pathname, search, authRole) {
+export function classifyRoute(pathname, search, authRole) {
   const sanitizedFull = sanitizeAnalyticsPath(pathname, search);
   const sanitizedPathOnly = sanitizedFull.split('?')[0];
 
@@ -100,6 +106,96 @@ function classifyRoute(pathname, search, authRole) {
 }
 
 /**
+ * Coordinates GA4 and consent-gated public Meta Pixel PageView dispatches
+ * for a React Router navigation while excluding DSA and Super Admin portals.
+ */
+export function dispatchRoutePageTracking({
+  pathname,
+  search,
+  role,
+  isAuthenticated,
+  isCheckingAuth,
+  lastTrackedKeyRef,
+  lastGaTrackedKeyRef,
+  lastMetaTrackedKeyRef,
+  advertisingConsentAccepted,
+  trackGaPageViewFn = trackPageView,
+  trackMetaPageViewFn = trackMetaPageView,
+}) {
+  const routeMeta = classifyRoute(pathname, search, role);
+
+  if (routeMeta.isProtected) {
+    if (isCheckingAuth || !isAuthenticated) {
+      return false;
+    }
+    if (!routeMeta.allowedRoles.includes(role)) {
+      return false;
+    }
+  }
+
+  const sanitizedQuery = routeMeta.sanitizedFull.includes('?')
+    ? routeMeta.sanitizedFull.split('?')[1]
+    : '';
+  const trackKey = `${pathname}|${sanitizedQuery}|${routeMeta.pageCategory}|${routeMeta.isAdminDashboard}`;
+
+  const gaRef = lastGaTrackedKeyRef || lastTrackedKeyRef;
+  let dispatchedAny = false;
+
+  if (!gaRef || gaRef.current !== trackKey) {
+    if (gaRef) {
+      gaRef.current = trackKey;
+    }
+    trackGaPageViewFn({
+      path: pathname,
+      search,
+      title: routeMeta.title,
+      pageCategory: routeMeta.pageCategory,
+      userType: routeMeta.userType,
+      isAdminDashboard: routeMeta.isAdminDashboard,
+    });
+    dispatchedAny = true;
+  }
+
+  const consentActive =
+    typeof advertisingConsentAccepted === 'boolean'
+      ? advertisingConsentAccepted
+      : hasMetaAdvertisingConsent();
+
+  if (!consentActive) {
+    if (lastMetaTrackedKeyRef) {
+      lastMetaTrackedKeyRef.current = '';
+    }
+    return dispatchedAny;
+  }
+
+  if (
+    !routeMeta.isProtected &&
+    isPublicMetaRouteEligible({
+      path: pathname,
+      search,
+      pageCategory: routeMeta.pageCategory,
+    })
+  ) {
+    const sanitizedPathOnly = routeMeta.sanitizedFull.split('?')[0];
+    const metaKey = `${sanitizedPathOnly}|${routeMeta.pageCategory}`;
+
+    if (!lastMetaTrackedKeyRef || lastMetaTrackedKeyRef.current !== metaKey) {
+      if (lastMetaTrackedKeyRef) {
+        lastMetaTrackedKeyRef.current = metaKey;
+      }
+      trackMetaPageViewFn({
+        path: pathname,
+        search,
+        pageCategory: routeMeta.pageCategory,
+      });
+      dispatchedAny = true;
+    }
+  }
+
+  return dispatchedAny;
+}
+
+/**
  * Automatically tracks initial and subsequent React Router page visits
  * without duplicate dispatches and without tracking unauthenticated bounces
  * from protected DSA / Super Admin routes.
@@ -107,40 +203,24 @@ function classifyRoute(pathname, search, authRole) {
 export function usePageTracking() {
   const location = useLocation();
   const { role, isAuthenticated, isCheckingAuth } = useAuth();
-  const lastTrackedKeyRef = useRef('');
+  const { isAccepted: isAdvertisingConsentAccepted } = usePrivacyConsent();
+  const lastGaTrackedKeyRef = useRef('');
+  const lastMetaTrackedKeyRef = useRef('');
 
   useEffect(() => {
     initializeAnalytics();
   }, []);
 
   useEffect(() => {
-    const routeMeta = classifyRoute(location.pathname, location.search, role);
-
-    if (routeMeta.isProtected) {
-      if (isCheckingAuth || !isAuthenticated) {
-        return;
-      }
-      if (!routeMeta.allowedRoles.includes(role)) {
-        return;
-      }
-    }
-
-    const sanitizedQuery = routeMeta.sanitizedFull.includes('?')
-      ? routeMeta.sanitizedFull.split('?')[1]
-      : '';
-    const trackKey = `${location.pathname}|${sanitizedQuery}|${routeMeta.pageCategory}|${routeMeta.isAdminDashboard}`;
-    if (lastTrackedKeyRef.current === trackKey) {
-      return;
-    }
-    lastTrackedKeyRef.current = trackKey;
-
-    trackPageView({
-      path: location.pathname,
+    dispatchRoutePageTracking({
+      pathname: location.pathname,
       search: location.search,
-      title: routeMeta.title,
-      pageCategory: routeMeta.pageCategory,
-      userType: routeMeta.userType,
-      isAdminDashboard: routeMeta.isAdminDashboard,
+      role,
+      isAuthenticated,
+      isCheckingAuth,
+      lastGaTrackedKeyRef,
+      lastMetaTrackedKeyRef,
+      advertisingConsentAccepted: isAdvertisingConsentAccepted,
     });
   }, [
     location.pathname,
@@ -148,5 +228,6 @@ export function usePageTracking() {
     role,
     isAuthenticated,
     isCheckingAuth,
+    isAdvertisingConsentAccepted,
   ]);
 }

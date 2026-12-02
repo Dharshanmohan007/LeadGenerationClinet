@@ -9,11 +9,22 @@ export default function FormField({
   required = false,
   error = '',
   hint = '',
+  subgridRow = false,
   children,
 }) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-baseline justify-between gap-2">
+    <div
+      className={
+        subgridRow
+          ? 'space-y-1.5 sm:grid sm:row-span-3 sm:grid-rows-subgrid sm:gap-y-1.5 sm:space-y-0'
+          : 'space-y-1.5'
+      }
+    >
+      <div
+        className={`flex justify-between gap-2 ${
+          subgridRow ? 'items-baseline sm:items-end' : 'items-baseline'
+        }`}
+      >
         <label
           htmlFor={id}
           className="block text-xs font-bold text-[#34475d] sm:text-sm"
@@ -25,12 +36,16 @@ export default function FormField({
             </span>
           )}
         </label>
-        {hint && <span className="text-xs text-lf-muted">{hint}</span>}
+        {hint && (
+          <span className="shrink-0 whitespace-nowrap text-xs text-lf-muted">
+            {hint}
+          </span>
+        )}
       </div>
 
       {children}
 
-      {error && (
+      {error ? (
         <p
           id={`${id}-error`}
           role="alert"
@@ -39,6 +54,8 @@ export default function FormField({
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </p>
+      ) : (
+        subgridRow && <div className="hidden sm:block" aria-hidden="true" />
       )}
     </div>
   );

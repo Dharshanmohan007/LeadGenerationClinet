@@ -1,5 +1,6 @@
 import { Lightbulb } from 'lucide-react';
 import FormField from './FormField';
+import CustomSelect from '../common/CustomSelect';
 import {
   LOAN_AMOUNT_PRESETS,
   LOAN_PURPOSE_OPTIONS,
@@ -47,18 +48,16 @@ export default function FinancialDetails({
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        {/* Monthly In-hand Income */}
-        <div>
+        {/* Income & Company aligned in a straight horizontal row */}
+        <div className="grid grid-cols-1 gap-5 sm:col-span-2 sm:grid-cols-2 sm:gap-y-1.5">
+          {/* Monthly In-hand Income */}
           <FormField
             id="enquiry-income"
             label="Monthly In-hand Income (₹)"
             required
-            hint={
-              formData.income
-                ? formatINR(formData.income, '')
-                : 'Positive amount in INR'
-            }
+            hint={formData.income ? formatINR(formData.income, '') : 'In INR'}
             error={errors.income}
+            subgridRow
           >
             <div className="relative">
               <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-lf-muted">
@@ -83,15 +82,14 @@ export default function FinancialDetails({
               />
             </div>
           </FormField>
-        </div>
 
-        {/* Company Name / Business Type */}
-        <div>
+          {/* Company Name / Business Type */}
           <FormField
             id="enquiry-company"
-            label="Company Name / Business Type"
+            label="Which company are you working in?"
             required
             error={errors.company}
+            subgridRow
           >
             <input
               id="enquiry-company"
@@ -114,47 +112,42 @@ export default function FinancialDetails({
           </FormField>
         </div>
 
-        {/* Work Experience */}
-        <div>
+        {/* Work Experience & Existing EMI aligned in a straight horizontal row */}
+        <div className="grid grid-cols-1 gap-5 sm:col-span-2 sm:grid-cols-2 sm:gap-y-1.5">
+          {/* Work Experience */}
           <FormField
             id="enquiry-experience"
-            label="Work / Business Experience"
+            label="Total work experience"
             required
             error={errors.experience}
+            subgridRow
           >
-            <select
+            <CustomSelect
               id="enquiry-experience"
               name="experience"
               value={formData.experience}
-              onChange={(e) => {
-                onFieldChange('experience', e.target.value);
+              options={WORK_EXPERIENCE_OPTIONS}
+              placeholder="Select work experience"
+              hasError={Boolean(errors.experience)}
+              ariaDescribedBy={
+                errors.experience ? 'enquiry-experience-error' : undefined
+              }
+              onChange={(selectedValue) => {
+                onFieldChange('experience', selectedValue);
                 onFieldBlur('experience');
               }}
               onBlur={() => onFieldBlur('experience')}
-              aria-invalid={Boolean(errors.experience)}
-              aria-describedby={
-                errors.experience ? 'enquiry-experience-error' : undefined
-              }
-              className={getInputClasses(Boolean(errors.experience))}
-            >
-              <option value="">Select work experience</option>
-              {WORK_EXPERIENCE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            />
           </FormField>
-        </div>
 
-        {/* Existing EMI */}
-        <div>
+          {/* Existing EMI */}
           <FormField
             id="enquiry-emi"
             label="Existing Monthly EMI (₹)"
             required
             hint="Enter 0 if none"
             error={errors.emi}
+            subgridRow
           >
             <div className="relative">
               <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-lf-muted">
@@ -193,9 +186,9 @@ export default function FinancialDetails({
             error={errors.amount}
           >
             <div className="space-y-3">
-              {/* Prototype Amount Chips */}
+              {/* Quick Amount Chips */}
               <div
-                className="flex flex-wrap gap-2"
+                className="grid grid-cols-4 gap-1.5 sm:grid-cols-8"
                 role="group"
                 aria-label="Quick loan amount options"
               >
@@ -209,7 +202,7 @@ export default function FinancialDetails({
                         onFieldChange('amount', String(preset.value));
                         onFieldBlur('amount');
                       }}
-                      className={`rounded-lg border px-3 py-2 text-xs transition-colors cursor-pointer ${
+                      className={`rounded-lg border px-1 py-2 text-center text-[11px] md:text-xs whitespace-nowrap transition-colors cursor-pointer ${
                         isSelected
                           ? 'border-lf-green bg-lf-green-soft font-extrabold text-lf-green-dark'
                           : 'border-lf-line bg-white font-medium text-lf-navy hover:border-lf-green/50'
@@ -255,27 +248,22 @@ export default function FinancialDetails({
             required
             error={errors.purpose}
           >
-            <select
+            <CustomSelect
               id="enquiry-purpose"
               name="purpose"
               value={formData.purpose}
-              onChange={(e) => {
-                onFieldChange('purpose', e.target.value);
+              options={LOAN_PURPOSE_OPTIONS}
+              placeholder="Select loan purpose"
+              hasError={Boolean(errors.purpose)}
+              ariaDescribedBy={
+                errors.purpose ? 'enquiry-purpose-error' : undefined
+              }
+              onChange={(selectedValue) => {
+                onFieldChange('purpose', selectedValue);
                 onFieldBlur('purpose');
               }}
               onBlur={() => onFieldBlur('purpose')}
-              aria-invalid={Boolean(errors.purpose)}
-              aria-describedby={
-                errors.purpose ? 'enquiry-purpose-error' : undefined
-              }
-              className={getInputClasses(Boolean(errors.purpose))}
-            >
-              {LOAN_PURPOSE_OPTIONS.map((purposeOption) => (
-                <option key={purposeOption} value={purposeOption}>
-                  {purposeOption}
-                </option>
-              ))}
-            </select>
+            />
           </FormField>
         </div>
       </div>

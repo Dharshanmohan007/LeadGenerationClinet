@@ -166,7 +166,7 @@ export default function DsaLoginPage() {
           {isSubmitting ? 'Signing In...' : 'Sign In to Dashboard'}
         </Button>
 
-        <p className="pt-2 text-center text-xs text-lf-muted">
+        {/* <p className="pt-2 text-center text-xs text-lf-muted">
           New DSA partner?{' '}
           <Link
             to="/dsa/signup"
@@ -174,7 +174,22 @@ export default function DsaLoginPage() {
           >
             Register for a DSA account
           </Link>
+        </p> */}
+
+
+        <p className="pt-2 text-center text-xs text-lf-muted">
+          Powered by{" "}
+          <a
+            href="https://www.hunchmindintelligence.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-lf-green hover:text-lf-green-dark hover:underline"
+          >
+            HunchMind Groups
+          </a>
         </p>
+
+
       </form>
     </DsaAuthShell>
   );

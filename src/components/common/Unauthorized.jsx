@@ -1,7 +1,7 @@
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import Button from './Button';
 import { useAuth } from '../../hooks/useAuth';
-import { USER_ROLES } from '../../services/authService';
+import { USER_ROLES } from '../../constants/roles';
 
 export default function Unauthorized({
   title = 'Access Restricted',

@@ -3,18 +3,18 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
-  /* MUKTIVA Color Theme */
+  /* MUKTIVA Color Theme (WCAG 2.2 AA tuned) */
   --color-lf-navy: #102541;
   --color-lf-navy-2: #183858;
   --color-lf-footer: #0c1d32;
-  --color-lf-green: #159b77;
-  --color-lf-green-dark: #087653;
+  --color-lf-green: #097a57;
+  --color-lf-green-dark: #076346;
   --color-lf-green-soft: #e8f6f1;
   --color-lf-green-tint: #edf7f3;
-  --color-lf-green-border: #d5eee4;
+  --color-lf-green-border: #c5e7da;
   --color-lf-mint: #75d4b3;
   --color-lf-ink: #17283d;
-  --color-lf-muted: #6b7b8f;
+  --color-lf-muted: #516173;
   --color-lf-line: #e3e9ef;
   --color-lf-bg: #f5f8fb;
   --color-lf-notice-bg: #f3f7fa;
@@ -24,6 +24,7 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    color-scheme: light dark;
   }
 
   html,
@@ -51,9 +52,9 @@
     scroll-margin-top: 5rem;
   }
 
-  /* Ensure clear, accessible focus rings matching brand emerald-green */
+  /* Clear, high-contrast keyboard focus rings across light and dark surfaces */
   :focus-visible {
-    outline: 2px solid #159b77;
+    outline: 2px solid #0ea47a;
     outline-offset: 2px;
   }
 }
@@ -72,5 +73,133 @@
     display: none;
     width: 0;
     height: 0;
+  }
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode support preserving contrast and MUKTIVA navy/emerald palette */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-lf-bg: #0b1523;
+    --color-lf-ink: #eef4fa;
+    --color-lf-muted: #b6c4d4;
+    --color-lf-line: #233750;
+    --color-lf-notice-bg: #112034;
+    --color-lf-green-soft: #11352b;
+    --color-lf-green-tint: #0f2c25;
+    --color-lf-green-border: #1e5b49;
+  }
+
+  body {
+    background-color: var(--color-lf-bg);
+    color: var(--color-lf-ink);
+  }
+
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/97 {
+    background-color: #132236 !important;
+    color: #eef4fa;
+  }
+
+  .bg-\[\#f2f7f5\],
+  .bg-\[\#edf1f5\] {
+    background-color: #162a42 !important;
+  }
+
+  .text-lf-navy {
+    color: #eef4fa !important;
+  }
+
+  .text-lf-green,
+  .text-lf-green-dark {
+    color: #6fe0b8 !important;
+  }
+
+  .text-\[\#40536a\],
+  .text-\[\#34475d\],
+  .text-\[\#536579\],
+  .text-\[\#5d7184\],
+  .text-slate-700 {
+    color: #cad6e3 !important;
+  }
+
+  .bg-amber-50,
+  .bg-amber-50\/90 {
+    background-color: #2c210b !important;
+    border-color: #6b4e16 !important;
+  }
+
+  .text-amber-950,
+  .text-amber-900 {
+    color: #fde68a !important;
+  }
+
+  .bg-rose-50,
+  .bg-rose-50\/40 {
+    background-color: #351419 !important;
+    border-color: #7f1d1d !important;
+  }
+
+  .text-\[\#b42318\] {
+    color: #fca5a5 !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    background-color: #0e1a2b !important;
+    color: #eef4fa !important;
+    border-color: #2f4663 !important;
+  }
+}
+
+/* Print stylesheet optimizing content and hiding non-essential chrome */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  header,
+  footer,
+  .no-print,
+  [data-testid="advertising-consent-banner"],
+  [data-testid="advertising-preferences-modal"] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  section,
+  article,
+  div {
+    box-shadow: none !important;
+  }
+
+  section,
+  article {
+    break-inside: avoid;
   }
 }

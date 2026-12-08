@@ -103,13 +103,15 @@ describe('Phase 10: External GA4 Bootstrap, CSP Report-Only & Route Code Splitti
       );
     }
 
-    assert.ok(indexHtml.includes('src="https://www.googletagmanager.com/gtag/js?id=G-QJ0G2K0TYP"'));
     assert.ok(indexHtml.includes('src="/ga-init.js"'));
+    assert.ok(indexHtml.includes('defer src="/ga-init.js"'));
+    assert.ok(indexHtml.includes('defer src="/meta-pixel-init.js"'));
+    assert.ok(gaInitJs.includes('https://www.googletagmanager.com/gtag/js?id='));
     assert.ok(gaInitJs.includes("G-QJ0G2K0TYP"));
     assert.ok(gaInitJs.includes("send_page_view: false"));
     assert.ok(gaInitJs.includes("window.__MUKTIVA_GA_ID__"));
 
-    // Verify Report-Only CSP remains non-enforcing in Phase 10
+    // Verify enforcing CSP is enabled alongside Report-Only Trusted Types staging
     const headers = vercelJson.headers?.[0]?.headers || [];
     const cspReportOnly = headers.find(
       (h) => h.key === 'Content-Security-Policy-Report-Only'
@@ -117,12 +119,12 @@ describe('Phase 10: External GA4 Bootstrap, CSP Report-Only & Route Code Splitti
     const cspEnforced = headers.find(
       (h) => h.key === 'Content-Security-Policy'
     );
-    assert.ok(cspReportOnly, 'CSP should remain in Report-Only mode');
-    assert.equal(cspEnforced, undefined);
+    assert.ok(cspEnforced, 'Enforcing Content-Security-Policy header must exist');
+    assert.ok(cspReportOnly, 'Staging Report-Only header for Trusted Types must exist');
     assert.ok(
-      cspReportOnly.value.includes("script-src 'self' https://www.googletagmanager.com")
+      cspEnforced.value.includes("script-src 'self' https://www.googletagmanager.com")
     );
-    const scriptSrcDirective = cspReportOnly.value
+    const scriptSrcDirective = cspEnforced.value
       .split(';')
       .map((part) => part.trim())
       .find((part) => part.startsWith('script-src '));
@@ -137,6 +139,7 @@ describe('Phase 10: External GA4 Bootstrap, CSP Report-Only & Route Code Splitti
     assert.ok(fs.existsSync(path.join(DIST_DIR, 'ga-init.js')));
     const distHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
     assert.ok(distHtml.includes('/ga-init.js'));
+    assert.ok(!distHtml.includes('apiClient-'));
   });
 
   it('implements Suspense lazy loading fallback, preserves RBAC guards before chunk load, and splits dist chunks', async () => {

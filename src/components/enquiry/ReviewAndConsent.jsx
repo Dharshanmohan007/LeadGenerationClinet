@@ -180,14 +180,14 @@ export default function ReviewAndConsent({
             partner described in the{' '}
             <Link
               to="/privacy-policy"
-              className="font-bold text-lf-green underline hover:text-lf-green-dark"
+              className="font-bold text-lf-green-dark underline hover:text-lf-navy"
             >
               Privacy Policy
             </Link>{' '}
             (and{' '}
             <Link
               to="/terms-and-conditions"
-              className="font-bold text-lf-green underline hover:text-lf-green-dark"
+              className="font-bold text-lf-green-dark underline hover:text-lf-navy"
             >
               Terms and Conditions
             </Link>

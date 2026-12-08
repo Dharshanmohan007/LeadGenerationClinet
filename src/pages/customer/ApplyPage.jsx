@@ -163,6 +163,13 @@ export default function ApplyPage() {
     });
   }
 
+  function scrollToFormTop() {
+    if (typeof window === 'undefined') return;
+    const prefersReduced =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+  }
+
   function handleNextStep() {
     setApiError('');
     markStepFieldsTouched(currentStep);
@@ -178,21 +185,21 @@ export default function ApplyPage() {
     }
 
     setCurrentStep((prev) => Math.min(prev + 1, 3));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToFormTop();
   }
 
   function handlePreviousStep() {
     if (isSubmitting) return;
     setApiError('');
     setCurrentStep((prev) => Math.max(prev - 1, 1));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToFormTop();
   }
 
   function handleEditStep(targetStep) {
     if (isSubmitting) return;
     setApiError('');
     setCurrentStep(targetStep);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToFormTop();
   }
 
   async function handleSubmit(event) {
@@ -248,7 +255,7 @@ export default function ApplyPage() {
         {/* Page Header */}
         <div className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-lf-green-border bg-lf-green-soft px-3.5 py-1 text-xs font-bold text-lf-green-dark">
-            <ShieldCheck className="h-4 w-4 text-lf-green" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-lf-green-dark" aria-hidden="true" />
             Free &amp; Voluntary Personal Loan Enquiry
           </div>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-lf-navy sm:text-3xl">

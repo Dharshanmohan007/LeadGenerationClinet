@@ -183,9 +183,10 @@ export default function DsaLoginPage() {
             href="https://www.hunchmindintelligence.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-bold text-lf-green hover:text-lf-green-dark hover:underline"
+            className="font-bold text-lf-green-dark hover:text-lf-navy hover:underline"
           >
             HunchMind Groups
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
 

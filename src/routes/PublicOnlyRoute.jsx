@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import Loader from '../components/common/Loader';
 import { useAuth } from '../hooks/useAuth';
-import { USER_ROLES } from '../services/authService';
+import { USER_ROLES } from '../constants/roles';
 
 /**
  * Restricts portal login pages (/dsa/login, /super-admin/login) to

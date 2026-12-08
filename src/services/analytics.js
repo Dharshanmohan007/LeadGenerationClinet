@@ -155,6 +155,11 @@ function getGtagFn() {
   return typeof window.gtag === 'function' ? window.gtag : null;
 }
 
+export function isAnalyticsOptedOut(measurementId = getMeasurementId()) {
+  if (typeof window === 'undefined' || !measurementId) return false;
+  return window[`ga-disable-${measurementId}`] === true;
+}
+
 /**
  * Ensures GA4 gtag.js is initialized exactly once for the configured
  * Measurement ID without duplicating tags loaded from index.html.
@@ -165,7 +170,7 @@ export function initializeAnalytics() {
   }
 
   const measurementId = getMeasurementId();
-  if (!measurementId) {
+  if (!measurementId || isAnalyticsOptedOut(measurementId)) {
     return false;
   }
 
@@ -215,7 +220,7 @@ export function trackEvent(eventName, params = {}) {
   if (typeof window === 'undefined' || !eventName) return;
 
   const measurementId = getMeasurementId();
-  if (!measurementId) return;
+  if (!measurementId || isAnalyticsOptedOut(measurementId)) return;
 
   try {
     if (window.__MUKTIVA_GA_INITIALIZED_ID__ !== measurementId) {

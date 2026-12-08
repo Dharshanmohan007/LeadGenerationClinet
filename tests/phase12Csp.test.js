@@ -20,8 +20,8 @@ function parseCspDirectives(cspValue) {
   return directives;
 }
 
-describe('Phase 12: Minimum-Privilege Report-Only CSP & Production Bundle Hygiene', () => {
-  it('maintains Content-Security-Policy-Report-Only with minimum required Meta and GA4 directives', () => {
+describe('Phase 12 & Audit Remediation: Enforcing CSP, Trusted Types Staging & Bundle Hygiene', () => {
+  it('enforces production Content-Security-Policy and stages Trusted Types in Report-Only', () => {
     const vercelJson = JSON.parse(
       fs.readFileSync(path.join(CLIENT_ROOT, 'vercel.json'), 'utf8')
     );
@@ -31,21 +31,22 @@ describe('Phase 12: Minimum-Privilege Report-Only CSP & Production Bundle Hygien
     );
     const enforced = headers.find((h) => h.key === 'Content-Security-Policy');
 
-    assert.ok(reportOnly, 'Content-Security-Policy-Report-Only header must exist');
-    assert.equal(enforced, undefined, 'CSP must remain non-enforcing in Phase 12');
+    assert.ok(enforced, 'Enforcing Content-Security-Policy header must exist');
+    assert.ok(
+      reportOnly,
+      'Content-Security-Policy-Report-Only staging header for Trusted Types must exist'
+    );
 
-    const directives = parseCspDirectives(reportOnly.value);
+    const directives = parseCspDirectives(enforced.value);
 
     assert.deepEqual(directives.get('default-src'), ["'self'"]);
     assert.deepEqual(directives.get('base-uri'), ["'self'"]);
     assert.deepEqual(directives.get('form-action'), ["'self'"]);
     assert.deepEqual(directives.get('frame-ancestors'), ["'none'"]);
+    assert.deepEqual(directives.get('frame-src'), ["'none'"]);
     assert.deepEqual(directives.get('object-src'), ["'none'"]);
-    assert.equal(
-      directives.has('frame-src'),
-      false,
-      'frame-src should not include Meta domains without browser evidence'
-    );
+    assert.deepEqual(directives.get('worker-src'), ["'none'"]);
+    assert.deepEqual(directives.get('style-src'), ["'self'"]);
 
     assert.deepEqual(directives.get('script-src'), [
       "'self'",
@@ -57,8 +58,9 @@ describe('Phase 12: Minimum-Privilege Report-Only CSP & Production Bundle Hygien
       "'self'",
       'data:',
       'https://www.google-analytics.com',
+      'https://*.google-analytics.com',
       'https://www.googletagmanager.com',
-      'https://www.facebook.com/tr/',
+      'https://www.facebook.com',
     ]);
 
     assert.deepEqual(directives.get('connect-src'), [
@@ -67,12 +69,21 @@ describe('Phase 12: Minimum-Privilege Report-Only CSP & Production Bundle Hygien
       'https://www.google-analytics.com',
       'https://*.google-analytics.com',
       'https://*.analytics.google.com',
+      'https://analytics.google.com',
       'https://www.googletagmanager.com',
+      'https://connect.facebook.net',
+      'https://www.facebook.com',
     ]);
 
-    assert.equal(reportOnly.value.includes('unsafe-eval'), false);
-    assert.equal(/(^|\s)\*(\s|;|$)/.test(reportOnly.value), false);
-    assert.equal(reportOnly.value.includes('*.facebook.'), false);
+    assert.equal(enforced.value.includes('unsafe-eval'), false);
+    assert.equal(enforced.value.includes('unsafe-inline'), false);
+    assert.equal(/(^|\s)\*(\s|;|$)/.test(enforced.value), false);
+    assert.equal(enforced.value.includes('*.facebook.'), false);
+
+    const reportDirectives = parseCspDirectives(reportOnly.value);
+    assert.deepEqual(reportDirectives.get('require-trusted-types-for'), [
+      "'script'",
+    ]);
   });
 
   it('verifies built dist/ contains no executable inline scripts, no source maps, and no backend secrets', () => {

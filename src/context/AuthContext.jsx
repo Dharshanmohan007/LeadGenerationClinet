@@ -1,29 +1,39 @@
-import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { trackLogin, trackLogout } from '../services/analytics';
-import { registerUnauthorizedHandler } from '../services/apiClient';
 import {
-  getCurrentSession,
-  loginDsa as loginDsaApi,
-  loginSuperAdmin as loginSuperAdminApi,
-  logoutSession,
-  USER_ROLES,
-} from '../services/authService';
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useLocation } from 'react-router-dom';
+import { isPortalPathname, USER_ROLES } from '../constants/roles';
+import { trackLogin, trackLogout } from '../services/analytics';
+import { registerUnauthorizedHandler } from '../services/sessionEvents';
 
 export const AuthContext = createContext(null);
 
 /**
  * Provides authentication state and session actions across the application.
  *
- * SECURITY & INTEGRATION DESIGN:
+ * SECURITY & PERFORMANCE DESIGN:
  * - Never fakes authentication or hardcodes login success.
  * - Does not persist sensitive credentials or tokens in localStorage.
- * - Initializes in an unauthenticated state until the backend /auth/me endpoint
- *   is enabled (via VITE_ENABLE_AUTH_SESSION_CHECK=true) or a real login succeeds.
+ * - Defers loading authService/axios and calling GET /api/auth/me until a DSA or
+ *   Super Admin portal route is visited so public pages avoid unused JS and 401 noise.
  * - Subscribes to 401 responses from apiClient to handle expired sessions cleanly.
  */
 export function AuthProvider({ children }) {
+  const { pathname } = useLocation();
+  const isPortalPath = isPortalPathname(pathname);
+  const isSessionCheckEnabled =
+    import.meta.env.VITE_ENABLE_AUTH_SESSION_CHECK === 'true';
+
   const [user, setUser] = useState(null);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [hasCheckedSession, setHasCheckedSession] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(
+    () => isPortalPath && isSessionCheckEnabled
+  );
   const [sessionExpired, setSessionExpired] = useState(false);
   const userRoleRef = useRef(null);
 
@@ -32,21 +42,16 @@ export function AuthProvider({ children }) {
   }, [user]);
 
   const checkSession = useCallback(async () => {
-    setIsCheckingAuth(true);
-
-    // Future backend integration hook:
-    // Set VITE_ENABLE_AUTH_SESSION_CHECK=true in .env once GET /api/auth/me is live.
-    const isSessionCheckEnabled =
-      import.meta.env.VITE_ENABLE_AUTH_SESSION_CHECK === 'true';
-
     if (!isSessionCheckEnabled) {
-      // Temporary unauthenticated baseline until backend auth endpoints are implemented.
       setUser(null);
+      setHasCheckedSession(true);
       setIsCheckingAuth(false);
       return;
     }
 
+    setIsCheckingAuth(true);
     try {
+      const { getCurrentSession } = await import('../services/authService');
       const currentUser = await getCurrentSession();
       setUser(currentUser);
       setSessionExpired(false);
@@ -59,13 +64,17 @@ export function AuthProvider({ children }) {
       }
       setUser(null);
     } finally {
+      setHasCheckedSession(true);
       setIsCheckingAuth(false);
     }
-  }, []);
+  }, [isSessionCheckEnabled]);
 
   useEffect(() => {
+    if (!isPortalPath || hasCheckedSession) {
+      return;
+    }
     checkSession();
-  }, [checkSession]);
+  }, [isPortalPath, hasCheckedSession, checkSession]);
 
   useEffect(() => {
     // Clear active user and flag expired session whenever apiClient catches a 401.
@@ -83,22 +92,29 @@ export function AuthProvider({ children }) {
 
   const loginDsa = useCallback(async (credentials) => {
     setSessionExpired(false);
+    const { loginDsa: loginDsaApi } = await import('../services/authService');
     const authenticatedUser = await loginDsaApi(credentials);
     setUser(authenticatedUser);
+    setHasCheckedSession(true);
     trackLogin({ userType: USER_ROLES.DSA, method: 'email_password' });
     return authenticatedUser;
   }, []);
 
   const loginSuperAdmin = useCallback(async (credentials) => {
     setSessionExpired(false);
+    const { loginSuperAdmin: loginSuperAdminApi } = await import(
+      '../services/authService'
+    );
     const authenticatedUser = await loginSuperAdminApi(credentials);
     setUser(authenticatedUser);
+    setHasCheckedSession(true);
     trackLogin({ userType: USER_ROLES.SUPER_ADMIN, method: 'email_password' });
     return authenticatedUser;
   }, []);
 
   const logout = useCallback(async () => {
     const activeRole = userRoleRef.current;
+    const { logoutSession } = await import('../services/authService');
     await logoutSession();
     setUser(null);
     setSessionExpired(false);
@@ -111,12 +127,15 @@ export function AuthProvider({ children }) {
     setSessionExpired(false);
   }, []);
 
+  const effectiveIsCheckingAuth =
+    isCheckingAuth || (isPortalPath && isSessionCheckEnabled && !hasCheckedSession);
+
   const value = useMemo(
     () => ({
       user,
       role: user?.role ?? null,
       isAuthenticated: Boolean(user),
-      isCheckingAuth,
+      isCheckingAuth: effectiveIsCheckingAuth,
       sessionExpired,
       isDsa: user?.role === USER_ROLES.DSA,
       isSuperAdmin: user?.role === USER_ROLES.SUPER_ADMIN,
@@ -128,7 +147,7 @@ export function AuthProvider({ children }) {
     }),
     [
       user,
-      isCheckingAuth,
+      effectiveIsCheckingAuth,
       sessionExpired,
       loginDsa,
       loginSuperAdmin,

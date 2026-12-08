@@ -79,7 +79,7 @@ export default function ApplicationSuccessPage() {
 
           {/* Official Backend Reference ID (Prototype .ref style) */}
           <div className="mx-auto mt-6 max-w-sm rounded-[10px] border border-dashed border-[#8bcbb5] bg-[#f2f7f5] px-5 py-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.5px] text-lf-muted">
+            <p className="text-xs font-bold uppercase tracking-[0.5px] text-lf-muted">
               Reference ID
             </p>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3">

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Info, Lock } from 'lucide-react';
-import muktivaEmblem from '../../assets/muktiva-emblem.png';
+import muktivaEmblemPng from '../../assets/muktiva-emblem-96.png';
+import muktivaEmblemWebp from '../../assets/muktiva-emblem-96.webp';
 import Button from './Button';
 import { useAuth } from '../../hooks/useAuth';
 import { getSafeInternalRedirectPath } from '../../utils/urlSecurity';
@@ -80,11 +81,16 @@ export default function PortalLoginForm({
 
         <div className="rounded-3xl border border-lf-line bg-white p-6 shadow-[0_25px_70px_rgba(0,0,0,0.22)] sm:p-8">
           <div className="flex items-center gap-3">
-            <img
-              src={muktivaEmblem}
-              alt="MUKTIVA"
-              className="h-11 w-11 rounded-xl object-cover shadow-xs"
-            />
+            <picture className="shrink-0">
+              <source srcSet={muktivaEmblemWebp} type="image/webp" />
+              <img
+                src={muktivaEmblemPng}
+                alt="MUKTIVA"
+                width={44}
+                height={44}
+                className="h-11 w-11 rounded-xl object-cover shadow-xs"
+              />
+            </picture>
             <div>
               <span className="inline-block rounded-full bg-lf-green-soft px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-lf-green-dark">
                 {badge}

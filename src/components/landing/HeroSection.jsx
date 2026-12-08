@@ -10,7 +10,13 @@ export default function HeroSection() {
   function scrollToHowItWorks() {
     const el = document.getElementById('how-it-works');
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      el.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
     }
   }
 
@@ -29,25 +35,26 @@ export default function HeroSection() {
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Copy */}
           <div className="lg:col-span-7">
-            <p className="text-[11px] font-extrabold uppercase tracking-[1.6px] text-lf-mint">
-              A simpler way to explore loan options
+            <p className="text-xs font-extrabold uppercase tracking-[1.4px] text-lf-mint sm:text-sm">
+              A simpler way to check personal loan options in India
             </p>
 
-            <h1 className="mt-4 text-4xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-              Personal loan options, made easier.
+            <h1 className="mt-4 text-4xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl lg:text-[52px] lg:leading-[1.08]">
+              Personal loan enquiry and options in India, made easier.
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#cfdae5] sm:text-[17px]">
-              Tell us what you are looking for. Submit a short enquiry for ₹1
-              lakh to ₹20 lakh and, with your permission, our team or a disclosed
-              lending/distribution partner can contact you to discuss available
-              options.
+              Tell us what you need. Submit a free personal loan enquiry for ₹1
+              lakh to ₹20 lakh — whether you are exploring personal loan
+              eligibility, seeking CIBIL score guidance, or checking options
+              after a bank rejection — and our team or a disclosed partner can
+              reach out with your permission.
             </p>
 
             {/* Primary & Secondary CTAs */}
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button to="/apply" size="lg">
-                Apply Now
+                Start Loan Enquiry
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Button>
               <Button
@@ -56,15 +63,15 @@ export default function HeroSection() {
                 size="lg"
                 onClick={scrollToHowItWorks}
               >
-                Learn More
+                How Enquiry Works
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
 
             {/* Trust Checkmarks */}
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#c4d1de]">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#c4d1de] sm:text-sm">
               {[
-                'Simple enquiry',
+                'Simple 3-step enquiry',
                 'Your choice to proceed',
                 'Privacy-conscious process',
               ].map((item) => (
@@ -80,18 +87,18 @@ export default function HeroSection() {
 
             {/* Pill Highlights */}
             <div className="mt-5 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-[#e4edf5]">
-                <Check className="h-3 w-3 text-[#69d2ae]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-[#e4edf5]">
+                <Check className="h-3.5 w-3.5 text-[#69d2ae]" aria-hidden="true" />
                 No obligation to apply
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-[#e4edf5]">
-                <Check className="h-3 w-3 text-[#69d2ae]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-[#e4edf5]">
+                <Check className="h-3.5 w-3.5 text-[#69d2ae]" aria-hidden="true" />
                 No document upload at enquiry stage
               </span>
             </div>
           </div>
 
-          {/* Right White Hero Card (Prototype Theme) */}
+          {/* Right White Hero Card */}
           <div className="lg:col-span-5">
             <div className="rounded-[20px] bg-white p-6 text-lf-ink shadow-[0_25px_70px_rgba(0,0,0,0.22)] sm:p-7">
               <div className="flex items-start justify-between gap-3">
@@ -99,19 +106,19 @@ export default function HeroSection() {
                   <h2 className="text-xl font-bold text-lf-navy">
                     Start with a few details
                   </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-lf-muted sm:text-sm">
-                    Share your requirement. A lending partner makes the final
-                    eligibility and approval decision.
+                  <p className="mt-1.5 text-sm leading-relaxed text-lf-muted">
+                    Share your requirement. A relevant lending partner makes the
+                    final eligibility and approval decision.
                   </p>
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green-dark">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
               </div>
 
               <div className="mt-5 divide-y divide-lf-line text-sm">
                 <div className="flex items-center justify-between gap-3 py-3.5">
-                  <span className="text-lf-muted">Loan requirements</span>
+                  <span className="text-lf-muted">Loan enquiry range</span>
                   <strong className="tabular-nums font-bold text-lf-navy">
                     ₹1 lakh – ₹20 lakh*
                   </strong>
@@ -137,9 +144,10 @@ export default function HeroSection() {
                 </Button>
               </div>
 
-              <p className="mt-3 text-[11px] leading-relaxed text-[#8492a2]">
-                *Illustrative enquiry range. Actual loan terms and approval are
-                determined independently by the lending partner.
+              <p className="mt-3 text-xs leading-relaxed text-lf-muted">
+                *Illustrative enquiry range. MUKTIVA is a loan enquiry and
+                referral platform; actual loan terms, interest rates, and
+                approval are determined independently by the lending partner.
               </p>
             </div>
           </div>

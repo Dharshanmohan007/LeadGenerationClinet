@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { ArrowLeft, FileText } from 'lucide-react';
 import Button from '../../components/common/Button';
 import { getPartnerNoticeConfig } from '../../utils/partnerNotice';
@@ -15,11 +16,11 @@ export default function TermsPage() {
 
         <article className="rounded-[18px] border border-lf-line bg-white p-6 shadow-[0_18px_55px_rgba(16,37,65,0.09)] sm:p-10">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green-dark">
               <FileText className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-lf-green">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-lf-green-dark">
                 Platform Usage Terms
               </p>
               <h1 className="text-2xl font-bold tracking-tight text-lf-navy sm:text-3xl">
@@ -34,8 +35,8 @@ export default function TermsPage() {
                 1. Nature of Service
               </h2>
               <p className="mt-2">
-                MUKTIVA is an enquiry and referral platform, not a bank or
-                lending institution. MUKTIVA facilitates the collection of
+                MUKTIVA is an enquiry and referral platform, not a bank, NBFC,
+                or lending institution. MUKTIVA facilitates the collection of
                 personal loan enquiries and connects applicants with relevant
                 lending or distribution partners.
               </p>
@@ -62,7 +63,29 @@ export default function TermsPage() {
                 By submitting an enquiry, you confirm that the personal and
                 financial requirement details you provide are accurate and that you
                 voluntarily authorize MUKTIVA and its identified lending or
-                distribution partner to contact you regarding your enquiry.
+                distribution partner to contact you regarding your enquiry. See
+                our{' '}
+                <Link
+                  to="/privacy-policy"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  Privacy Policy
+                </Link>
+                ,{' '}
+                <Link
+                  to="/cookie-policy"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  Cookie Policy
+                </Link>
+                , and{' '}
+                <Link
+                  to="/acceptable-use"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  Acceptable Use Policy
+                </Link>
+                .
               </p>
               {!partnerNotice.isConfigured && (
                 <p className="mt-2 rounded-[11px] border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950 sm:text-sm">
@@ -85,11 +108,22 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-lg font-bold text-lf-navy">
-                5. Governing Contact Details (Placeholder)
+                5. Governing Contact &amp; Legal Entity Details
               </h2>
+              <p className="mt-2">
+                For support inquiries, contact{' '}
+                <a
+                  href="mailto:hunchmind.contact@gmail.com"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  hunchmind.contact@gmail.com
+                </a>{' '}
+                (Mon – Sat, 9:30 AM – 6:30 PM IST).
+              </p>
               <p className="mt-2 text-lf-muted">
-                [Legal Entity Name, Registered Address &amp; Support Email
-                Placeholder — Configure prior to production deployment.]
+                [OWNER ACTION REQUIRED: Insert Legal Entity Name, Registered
+                Office Address, and Governing Jurisdiction / Dispute Resolution
+                Clause prior to commercial launch.]
               </p>
             </section>
           </div>

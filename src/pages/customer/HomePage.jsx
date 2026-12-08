@@ -18,7 +18,7 @@ export default function HomePage() {
       <FinalCTA />
 
       {/* Mobile Sticky CTA Bar matching prototype mobile UX */}
-      <div className="sticky bottom-0 z-30 border-t border-lf-line bg-white/95 px-4 py-2.5 backdrop-blur-md md:hidden">
+      <div className="no-print sticky bottom-0 z-30 border-t border-lf-line bg-white/95 px-4 py-2.5 backdrop-blur-md md:hidden">
         <Button to="/apply" fullWidth size="md">
           Start personal loan enquiry
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Building2, Clock, Mail, ShieldCheck } from 'lucide-react';
+import { Building2, Clock, ExternalLink, Mail, ShieldCheck } from 'lucide-react';
 import { usePrivacyConsent } from '../../context/PrivacyConsentContext';
 import BrandLogo from './BrandLogo';
 
@@ -16,9 +16,9 @@ export default function Footer() {
             <Link
               to="/"
               aria-label="MUKTIVA — Freedom Begins With Financial Clarity"
-              className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lf-green"
+              className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lf-mint"
             >
-              <BrandLogo size="md" />
+              <BrandLogo size="md" lazy />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-[#aebdcb]">
               Connecting personal loan seekers across India with relevant lending
@@ -94,10 +94,34 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  to="/cookie-policy"
+                  className="transition-colors hover:text-white"
+                >
+                  Cookie Policy
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/terms-and-conditions"
                   className="transition-colors hover:text-white"
                 >
                   Terms and Conditions
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/acceptable-use"
+                  className="transition-colors hover:text-white"
+                >
+                  Acceptable Use &amp; Copyright
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/accessibility"
+                  className="transition-colors hover:text-white"
+                >
+                  Accessibility Statement
                 </Link>
               </li>
               <li>
@@ -135,14 +159,18 @@ export default function Footer() {
                   <strong className="block text-xs font-semibold text-white">
                     Enquiry Support Desk
                   </strong>
-                  <span><a
+                  <span>
+                    <a
                       href="https://mail.google.com/mail/?view=cm&fs=1&to=hunchmind.contact@gmail.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#aebdcb] transition-colors hover:text-lf-mint hover:underline"
+                      className="inline-flex items-center gap-1 text-[#aebdcb] transition-colors hover:text-lf-mint hover:underline"
                     >
-                      hunchmind.contact@gmail.com
-                    </a></span>
+                      <span>hunchmind.contact@gmail.com</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </span>
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
@@ -193,7 +221,7 @@ export default function Footer() {
         </div>
 
         {/* Copyright & Developer Credit Bar */}
-        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#8fa2b7] sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#aebdcb] sm:flex-row sm:items-center">
           <p>&copy; {currentYear} MUKTIVA. All rights reserved.</p>
           <p>
             Designed &amp; Developed by{' '}

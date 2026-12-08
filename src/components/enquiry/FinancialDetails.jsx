@@ -202,7 +202,7 @@ export default function FinancialDetails({
                         onFieldChange('amount', String(preset.value));
                         onFieldBlur('amount');
                       }}
-                      className={`rounded-lg border px-1 py-2 text-center text-[11px] md:text-xs whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`rounded-lg border px-1 py-2 text-center text-xs whitespace-nowrap transition-colors cursor-pointer ${
                         isSelected
                           ? 'border-lf-green bg-lf-green-soft font-extrabold text-lf-green-dark'
                           : 'border-lf-line bg-white font-medium text-lf-navy hover:border-lf-green/50'
@@ -278,7 +278,7 @@ export default function FinancialDetails({
           <strong className="block text-xs font-bold text-lf-navy sm:text-sm">
             Why we ask these details
           </strong>
-          <p className="mt-1 text-xs leading-relaxed text-[#5d7184]">
+          <p className="mt-1 text-xs leading-relaxed text-[#40536a] sm:text-sm">
             Income, existing EMI, and requested amount help the enquiry partner
             understand your stated requirement. They are not a credit score or
             approval decision.

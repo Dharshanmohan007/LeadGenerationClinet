@@ -4,7 +4,7 @@ import Loader from '../components/common/Loader';
 import NotFound from '../components/common/NotFound';
 import PublicLayout from '../components/common/PublicLayout';
 import HomePage from '../pages/customer/HomePage';
-import { USER_ROLES } from '../services/authService';
+import { USER_ROLES } from '../constants/roles';
 import ProtectedRoute from './ProtectedRoute';
 import PublicOnlyRoute from './PublicOnlyRoute';
 import RoleBasedRoute from './RoleBasedRoute';
@@ -41,7 +41,18 @@ const ApplicationSuccessPage = lazyRoute(
 const PrivacyPolicyPage = lazyRoute(
   () => import('../pages/customer/PrivacyPolicyPage')
 );
-const TermsPage = lazyRoute(() => import('../pages/customer/TermsPage'));
+const TermsPage = lazyRoute(
+  () => import('../pages/customer/TermsPage')
+);
+const CookiePolicyPage = lazyRoute(
+  () => import('../pages/customer/CookiePolicyPage')
+);
+const AccessibilityPage = lazyRoute(
+  () => import('../pages/customer/AccessibilityPage')
+);
+const AcceptableUsePage = lazyRoute(
+  () => import('../pages/customer/AcceptableUsePage')
+);
 
 // DSA Portal Pages (lazy-loaded per route)
 const DsaLoginPage = lazyRoute(() => import('../pages/dsa/DsaLoginPage'));
@@ -113,6 +124,9 @@ export default function AppRoutes() {
           />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/terms-and-conditions" element={<TermsPage />} />
+          <Route path="/cookie-policy" element={<CookiePolicyPage />} />
+          <Route path="/accessibility" element={<AccessibilityPage />} />
+          <Route path="/acceptable-use" element={<AcceptableUsePage />} />
         </Route>
 
         {/* Portal Auth Routes (accessible only when unauthenticated) */}

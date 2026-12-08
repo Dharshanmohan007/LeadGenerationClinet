@@ -1,4 +1,11 @@
-import { AlertTriangle, ArrowLeft, ExternalLink, Shield, SlidersHorizontal } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ExternalLink,
+  Shield,
+  SlidersHorizontal,
+} from 'lucide-react';
 import Button from '../../components/common/Button';
 import { usePrivacyConsent } from '../../context/PrivacyConsentContext';
 import { PRIVACY_POLICY_VERSION } from '../../services/privacyConsent';
@@ -8,10 +15,13 @@ import { SAFE_EXTERNAL_LINK_REL, sanitizeExternalUrl } from '../../utils/urlSecu
 const META_PRIVACY_POLICY_URL = sanitizeExternalUrl(
   'https://www.facebook.com/privacy/policy/'
 );
+const GOOGLE_PRIVACY_POLICY_URL = sanitizeExternalUrl(
+  'https://policies.google.com/privacy'
+);
 
 export default function PrivacyPolicyPage() {
   const partnerNotice = getPartnerNoticeConfig();
-  const { openPreferences, isAccepted, isWithdrawn, decision } =
+  const { openPreferences, isAccepted, isWithdrawn, decision, analyticsEnabled } =
     usePrivacyConsent();
 
   return (
@@ -24,16 +34,19 @@ export default function PrivacyPolicyPage() {
 
         <article className="rounded-[18px] border border-lf-line bg-white p-6 shadow-[0_18px_55px_rgba(16,37,65,0.09)] sm:p-10">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green-dark">
               <Shield className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-lf-green">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-lf-green-dark">
                 Legal &amp; Data Protection
               </p>
               <h1 className="text-2xl font-bold tracking-tight text-lf-navy sm:text-3xl">
                 MUKTIVA Privacy Policy
               </h1>
+              <p className="mt-1 text-xs text-lf-muted">
+                Policy Version: {PRIVACY_POLICY_VERSION} &middot; Effective Date: 8 December 2026
+              </p>
             </div>
           </div>
 
@@ -48,7 +61,7 @@ export default function PrivacyPolicyPage() {
             <div className="flex items-start gap-3">
               <AlertTriangle
                 className={`mt-0.5 h-5 w-5 shrink-0 ${
-                  partnerNotice.isConfigured ? 'text-lf-green' : 'text-amber-600'
+                  partnerNotice.isConfigured ? 'text-lf-green-dark' : 'text-amber-600'
                 }`}
                 aria-hidden="true"
               />
@@ -66,14 +79,43 @@ export default function PrivacyPolicyPage() {
           <div className="mt-8 space-y-7 text-sm leading-relaxed text-[#40536a] sm:text-base">
             <section>
               <h2 className="text-lg font-bold text-lf-navy">
-                1. Platform Scope
+                1. Data Controller / Data Fiduciary &amp; Platform Scope
               </h2>
               <p className="mt-2">
                 MUKTIVA operates as a personal loan enquiry and referral
-                platform, not a bank or lending institution. This Privacy Policy
-                explains what information is collected through our initial
-                personal loan enquiry form and how that information is used.
+                platform, not a bank, NBFC, or lending institution. This Privacy
+                Policy explains what personal information is collected through
+                this website, why it is processed, who receives it, and how you
+                can exercise your privacy choices.
               </p>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5">
+                <li>
+                  <strong>Platform Brand &amp; Technical Operator:</strong> MUKTIVA
+                  (engineered by Hunchmind Groups).
+                </li>
+                <li>
+                  <strong>Verified Support Contact:</strong>{' '}
+                  <a
+                    href="mailto:hunchmind.contact@gmail.com"
+                    className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                  >
+                    hunchmind.contact@gmail.com
+                  </a>{' '}
+                  (Mon – Sat, 9:30 AM – 6:30 PM IST).
+                </li>
+                <li>
+                  <strong>Legal Entity &amp; Registered Address (Pending Owner Completion):</strong>{' '}
+                  [OWNER ACTION REQUIRED: Insert registered legal entity name,
+                  company/business registration number if applicable, and full
+                  registered office address prior to commercial production launch.]
+                </li>
+                <li>
+                  <strong>Grievance Officer / Data Protection Contact (Pending Owner Review):</strong>{' '}
+                  [OWNER ACTION REQUIRED: Insert Grievance Officer name and
+                  dedicated privacy contact email, or Data Protection Officer details
+                  if appointed or statutorily required under applicable law.]
+                </li>
+              </ul>
             </section>
 
             <section>
@@ -97,8 +139,15 @@ export default function PrivacyPolicyPage() {
                   purpose.
                 </li>
                 <li>
-                  <strong>Consent Record:</strong> Confirmation of your voluntary
-                  submission and consent checkbox selection.
+                  <strong>Consent &amp; Reference Evidence:</strong> Confirmation of
+                  your voluntary submission, consent checkbox selection, and a
+                  server-generated reference ID.
+                </li>
+                <li>
+                  <strong>Technical &amp; Security Metadata:</strong> Standard HTTP
+                  request metadata processed by hosting and API security logs for
+                  abuse prevention, rate limiting, and portal authentication
+                  auditing.
                 </li>
               </ul>
               <p className="mt-3 font-bold text-lf-navy">
@@ -109,40 +158,103 @@ export default function PrivacyPolicyPage() {
 
             <section>
               <h2 className="text-lg font-bold text-lf-navy">
-                3. How Your Information Is Used &amp; Shared
+                3. Purposes of Processing &amp; Legal Basis
               </h2>
               <p className="mt-2">
-                Your submitted information is used to process your personal loan
-                enquiry, generate a server-side reference ID, and enable our team
-                or the identified lending/distribution partner to contact you
-                regarding your enquiry.
+                Your enquiry details are processed solely to record your loan
+                enquiry, generate an official reference ID, prevent spam/abuse,
+                and enable our team or the specifically identified lending or
+                distribution partner to contact you regarding your request.
+              </p>
+              <p className="mt-2 rounded-xl border border-lf-line bg-lf-bg/70 p-3.5 text-sm">
+                <strong>Legal Basis Notice (Pending Legal Counsel Sign-Off):</strong>{' '}
+                Processing relies on your voluntary submission and explicit consent
+                checkbox at <code>/apply</code> (and separate opt-in consent for
+                optional advertising cookies). [LEGAL REVIEW REQUIRED: Confirm exact
+                statutory lawful-basis wording under the Digital Personal Data
+                Protection Act, 2023 (India) and any other applicable jurisdictions.]
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-lf-navy">
-                4. Advertising Technologies, Meta Pixel &amp; Consent Preferences
+                4. Third-Party Sharing &amp; International Data Transfers
+              </h2>
+              <p className="mt-2">
+                We do not sell your personal enquiry data to unrelated data
+                brokers. Depending on your interactions, data may be processed by:
+              </p>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5">
+                <li>
+                  <strong>Authorized Lending / Distribution Partner:</strong>{' '}
+                  {partnerNotice.isConfigured
+                    ? partnerNotice.partnerName
+                    : '[Pending Production Configuration — exact legal partner entity name must be configured before live lead routing.]'}
+                </li>
+                <li>
+                  <strong>Infrastructure &amp; Database Hosting Providers:</strong>{' '}
+                  Vercel (application hosting) and MongoDB Atlas (encrypted
+                  database storage), plus Telegram bot notifications strictly to
+                  authorized internal partner/admin operators when configured.
+                </li>
+                <li>
+                  <strong>Google Analytics 4 (Measurement):</strong> Processes
+                  sanitized page-view and aggregate form interaction signals
+                  without receiving enquiry form PII. Read{' '}
+                  {GOOGLE_PRIVACY_POLICY_URL ? (
+                    <a
+                      href={GOOGLE_PRIVACY_POLICY_URL}
+                      target="_blank"
+                      rel={SAFE_EXTERNAL_LINK_REL}
+                      className="inline-flex items-center gap-1 font-bold text-lf-green-dark underline hover:text-lf-navy"
+                    >
+                      Google&apos;s Privacy Policy
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    <span>Google&apos;s Privacy Policy</span>
+                  )}
+                  .
+                </li>
+                <li>
+                  <strong>Meta Platforms (Optional Advertising Consent Only):</strong>{' '}
+                  Active solely if you opt in via Privacy Preferences.
+                </li>
+              </ul>
+              <p className="mt-2">
+                <strong>Cross-Border Processing:</strong> Cloud hosting, analytics,
+                and optional advertising services may process technical metadata on
+                servers located outside India. [LEGAL REVIEW REQUIRED: Confirm
+                applicable cross-border transfer disclosures and safeguards.]
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-lg font-bold text-lf-navy">
+                5. Analytics, Advertising Technologies, Meta Pixel &amp; Consent Preferences
               </h2>
               <p className="mt-2">
                 Separate from submitting a personal loan enquiry, this website
-                includes an optional integration for{' '}
-                <strong>Meta Pixel</strong> (Pixel ID:{' '}
-                <code>1544828377479579</code>), an advertising measurement tool
-                provided by Meta Platforms. Submitting a loan enquiry consent
+                uses <strong>Google Analytics 4</strong> (Measurement ID:{' '}
+                <code>G-QJ0G2K0TYP</code>) for aggregate performance and usage
+                measurement, and includes an optional consent-gated integration
+                for <strong>Meta Pixel</strong> (Pixel ID:{' '}
+                <code>1544828377479579</code>). Submitting a loan enquiry consent
                 on <code>/apply</code> does <strong>not</strong> enable Meta
                 Pixel or grant advertising tracking consent.
               </p>
               <ul className="mt-3 list-disc space-y-2 pl-5">
                 <li>
-                  <strong>Opt-In Required &amp; Disabled by Default:</strong>{' '}
+                  <strong>Meta Pixel Opt-In Required &amp; Disabled by Default:</strong>{' '}
                   Meta Pixel stays disabled unless you separately choose{' '}
                   <em>Accept Advertising Cookies</em>. Essential website
                   functionality remains available if you reject advertising
                   cookies.
                 </li>
                 <li>
-                  <strong>Information Meta May Receive:</strong> When you
-                  grant advertising consent and visit eligible public pages,
+                  <strong>Information Meta May Receive When Enabled:</strong> When
+                  you grant advertising consent and visit eligible public pages,
                   Meta&apos;s script may receive browser, device, cookie/identifier,
                   referral/page URL, and technical event metadata sent by your
                   browser directly to Meta for advertising measurement,
@@ -157,23 +269,25 @@ export default function PrivacyPolicyPage() {
                   portal routes are excluded.
                 </li>
                 <li>
-                  <strong>No Financial or Enquiry PII Sent to Meta:</strong>{' '}
+                  <strong>No Financial or Enquiry PII Sent to Trackers:</strong>{' '}
                   MUKTIVA does not transmit your name, mobile number, city,
                   monthly income, employer/company name, loan amount, existing
-                  EMI, loan purpose, or official reference ID as Meta Pixel
-                  event parameters, and automatic form-field capture / advanced
-                  matching remain disabled in our code.
+                  EMI, loan purpose, or official reference ID to GA4 or Meta
+                  Pixel, and automatic Meta form-field capture / advanced
+                  matching remain disabled in code.
                 </li>
                 <li>
-                  <strong>Rejecting or Withdrawing Consent:</strong> You can
-                  reject optional advertising cookies initially or withdraw
-                  previously granted consent at any time using{' '}
-                  <strong>Privacy Preferences</strong> in the website footer or
-                  the button below. Withdrawing consent stops future Meta Pixel
-                  tracking in this browser and signals opt-out to the active
-                  script without interrupting your enquiry; events already
-                  transmitted prior to withdrawal cannot be retroactively
-                  recalled.
+                  <strong>Managing or Withdrawing Preferences:</strong> You can
+                  accept, reject, or withdraw optional Meta Pixel advertising
+                  cookies and pause Google Analytics 4 measurement anytime via{' '}
+                  <strong>Privacy Preferences</strong> in the footer, our{' '}
+                  <Link
+                    to="/cookie-policy"
+                    className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                  >
+                    Cookie Policy
+                  </Link>
+                  , or the button below.
                 </li>
                 <li>
                   <strong>Meta Privacy Information:</strong> Details on how
@@ -183,10 +297,11 @@ export default function PrivacyPolicyPage() {
                       href={META_PRIVACY_POLICY_URL}
                       target="_blank"
                       rel={SAFE_EXTERNAL_LINK_REL}
-                      className="inline-flex items-center gap-1 font-bold text-lf-green underline hover:text-lf-green-dark"
+                      className="inline-flex items-center gap-1 font-bold text-lf-green-dark underline hover:text-lf-navy"
                     >
                       Privacy Policy
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   ) : (
                     <span>Privacy Policy</span>
@@ -206,7 +321,7 @@ export default function PrivacyPolicyPage() {
                   Manage Advertising Preferences
                 </Button>
                 <span className="text-xs text-lf-muted">
-                  Current advertising status:{' '}
+                  Advertising:{' '}
                   <strong className="text-lf-navy">
                     {isAccepted
                       ? 'Accepted'
@@ -216,22 +331,56 @@ export default function PrivacyPolicyPage() {
                           ? 'Rejected (Disabled)'
                           : 'Disabled (No consent saved)'}
                   </strong>{' '}
-                  &middot; Policy version: {PRIVACY_POLICY_VERSION}
+                  &middot; Analytics:{' '}
+                  <strong className="text-lf-navy">
+                    {analyticsEnabled !== false ? 'Active' : 'Paused'}
+                  </strong>{' '}
+                  &middot; Version: {PRIVACY_POLICY_VERSION}
                 </span>
               </div>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-lf-navy">
-                5. Privacy Contact &amp; Legal Review Configuration (Pending
-                Approval)
+                6. Data Retention &amp; Security Measures
               </h2>
-              <p className="mt-2 text-lf-muted">
-                [Data Fiduciary Legal Entity Name, Registered Address,
-                Grievance Officer Name, Contact Email, Cookie/Data Retention
-                Schedule, and Final Regulatory Legal Review Placeholder — Must be
-                completed and approved for Indian statutory compliance before
-                production launch.]
+              <p className="mt-2">
+                We enforce HTTPS transport encryption, strict server-side input
+                validation, role-based portal access controls, HttpOnly session
+                cookies, and CSP protections.
+              </p>
+              <p className="mt-2 rounded-xl border border-lf-line bg-lf-bg/70 p-3.5 text-sm">
+                <strong>Retention Schedule (Pending Owner Legal Configuration):</strong>{' '}
+                [OWNER ACTION REQUIRED: Specify exact retention period for
+                submitted loan enquiries, security audit logs, and deletion
+                timelines upon customer request.]
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-lg font-bold text-lf-navy">
+                7. Your Privacy Rights &amp; Automated Decision Notice
+              </h2>
+              <p className="mt-2">
+                Subject to applicable law, you may request access to, correction
+                of, or deletion of your submitted enquiry records, or withdraw
+                consent for enquiry follow-up by emailing{' '}
+                <a
+                  href="mailto:hunchmind.contact@gmail.com"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  hunchmind.contact@gmail.com
+                </a>{' '}
+                (please include your official reference ID if available). You
+                may also lodge a privacy complaint with the Grievance Officer
+                contact once configured or the relevant statutory authority
+                [LEGAL REVIEW REQUIRED: specify supervisory authority].
+              </p>
+              <p className="mt-2">
+                <strong>No Automated Underwriting:</strong> MUKTIVA does not make
+                automated loan eligibility, credit-scoring, or approval decisions.
+                All lending evaluations are made independently by the relevant
+                lending partner.
               </p>
             </section>
           </div>

@@ -1,10 +1,16 @@
+import SeoHead from './components/common/SeoHead';
 import { PrivacyConsentProvider } from './context/PrivacyConsentContext';
 import { usePageTracking } from './hooks/usePageTracking';
 import AppRoutes from './routes/AppRoutes';
 
 function AppShell() {
   usePageTracking();
-  return <AppRoutes />;
+  return (
+    <>
+      <SeoHead />
+      <AppRoutes />
+    </>
+  );
 }
 
 export default function App() {

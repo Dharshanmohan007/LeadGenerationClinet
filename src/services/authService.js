@@ -1,9 +1,7 @@
 import apiClient, { toApiError } from './apiClient';
+import { USER_ROLES } from '../constants/roles';
 
-export const USER_ROLES = {
-  DSA: 'dsa',
-  SUPER_ADMIN: 'super_admin',
-};
+export { USER_ROLES };
 
 function extractAuthenticatedUser(responsePayload) {
   const user = responsePayload?.user || responsePayload?.data?.user || null;

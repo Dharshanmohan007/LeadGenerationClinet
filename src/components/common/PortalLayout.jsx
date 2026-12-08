@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
-import muktivaEmblem from '../../assets/muktiva-emblem.png';
+import muktivaEmblemPng from '../../assets/muktiva-emblem-96.png';
+import muktivaEmblemWebp from '../../assets/muktiva-emblem-96.webp';
 import Button from './Button';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -32,11 +33,16 @@ export default function PortalLayout({
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2.5">
-              <img
-                src={muktivaEmblem}
-                alt="MUKTIVA"
-                className="h-9 w-9 rounded-xl object-cover shadow-xs"
-              />
+              <picture className="shrink-0">
+                <source srcSet={muktivaEmblemWebp} type="image/webp" />
+                <img
+                  src={muktivaEmblemPng}
+                  alt="MUKTIVA"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 rounded-xl object-cover shadow-xs"
+                />
+              </picture>
               <span className="text-lg font-extrabold tracking-wide text-lf-navy">
                 MUKTIVA
               </span>

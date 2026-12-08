@@ -7,6 +7,7 @@ import {
   hydrateAdvertisingConsent,
   openAdvertisingPreferences,
   rejectAdvertisingConsent,
+  setAnalyticsPreference,
   subscribeAdvertisingConsent,
   withdrawAdvertisingConsent,
 } from '../services/privacyConsent';
@@ -34,6 +35,7 @@ export function PrivacyConsentProvider({ children }) {
       acceptAdvertisingCookies: () => acceptAdvertisingConsent(),
       rejectAdvertisingCookies: () => rejectAdvertisingConsent(),
       withdrawAdvertisingConsent: () => withdrawAdvertisingConsent(),
+      setAnalyticsEnabled: (enabled) => setAnalyticsPreference(enabled),
       openPreferences: () => openAdvertisingPreferences(),
       closePreferences: () => closeAdvertisingPreferences(),
     }),
@@ -69,6 +71,7 @@ export function usePrivacyConsent() {
       acceptAdvertisingCookies: () => acceptAdvertisingConsent(),
       rejectAdvertisingCookies: () => rejectAdvertisingConsent(),
       withdrawAdvertisingConsent: () => withdrawAdvertisingConsent(),
+      setAnalyticsEnabled: (enabled) => setAnalyticsPreference(enabled),
       openPreferences: () => openAdvertisingPreferences(),
       closePreferences: () => closeAdvertisingPreferences(),
     };

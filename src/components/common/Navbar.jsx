@@ -25,7 +25,10 @@ export default function Navbar() {
       if (location.hash) {
         navigate('/');
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
       return;
     }
 
@@ -33,7 +36,13 @@ export default function Navbar() {
       event.preventDefault();
       const targetEl = document.getElementById(item.sectionId);
       if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const prefersReduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        targetEl.scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
       }
       return;
     }

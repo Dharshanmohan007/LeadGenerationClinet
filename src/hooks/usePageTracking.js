@@ -12,7 +12,7 @@ import {
   isPublicMetaRouteEligible,
   trackMetaPageView,
 } from '../services/metaPixel';
-import { USER_ROLES } from '../services/authService';
+import { USER_ROLES } from '../constants/roles';
 
 const ROUTE_TITLE_MAP = {
   '/': 'MUKTIVA | Personal Loan Enquiry',
@@ -20,6 +20,9 @@ const ROUTE_TITLE_MAP = {
   '/application-success': 'MUKTIVA | Enquiry Submitted',
   '/privacy-policy': 'MUKTIVA | Privacy Policy',
   '/terms-and-conditions': 'MUKTIVA | Terms and Conditions',
+  '/cookie-policy': 'MUKTIVA | Cookie Policy',
+  '/accessibility': 'MUKTIVA | Accessibility Statement',
+  '/acceptable-use': 'MUKTIVA | Acceptable Use & Copyright',
   '/dsa/login': 'MUKTIVA | DSA Partner Sign In',
   '/dsa/signup': 'MUKTIVA | DSA Partner Registration',
   '/dsa/forgot-password': 'MUKTIVA | DSA Forgot Password',

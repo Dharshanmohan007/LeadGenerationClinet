@@ -1,4 +1,8 @@
 import axios from 'axios';
+import {
+  notifyUnauthorized,
+  registerUnauthorizedHandler,
+} from './sessionEvents';
 
 /**
  * Normalizes VITE_API_BASE_URL by trimming whitespace/trailing slashes and
@@ -31,8 +35,6 @@ export function normalizeApiBaseUrl(rawValue) {
 
 const rawBaseUrl = import.meta.env?.VITE_API_BASE_URL;
 export const API_BASE_URL = normalizeApiBaseUrl(rawBaseUrl);
-
-let unauthorizedHandler = null;
 
 function resolveRequestTarget(config) {
   const base = config?.baseURL || API_BASE_URL || '';
@@ -67,18 +69,7 @@ function isLocalhostApiMisconfiguredOnDeployedSite(targetUrl) {
   }
 }
 
-/**
- * Allows AuthContext to register a callback that runs when a non-login API call
- * receives a 401 Unauthorized response (e.g., an expired session).
- */
-export function registerUnauthorizedHandler(handler) {
-  unauthorizedHandler = handler;
-  return () => {
-    if (unauthorizedHandler === handler) {
-      unauthorizedHandler = null;
-    }
-  };
-}
+export { registerUnauthorizedHandler };
 
 /**
  * Shared Axios instance configured via VITE_API_BASE_URL.
@@ -132,8 +123,8 @@ apiClient.interceptors.response.use(
 
     // Trigger session-expiration handling only for authenticated endpoints,
     // never for failed credential submissions on login forms.
-    if (status === 401 && !isAuthLoginRequest && typeof unauthorizedHandler === 'function') {
-      unauthorizedHandler();
+    if (status === 401 && !isAuthLoginRequest) {
+      notifyUnauthorized();
     }
 
     return Promise.reject(error);

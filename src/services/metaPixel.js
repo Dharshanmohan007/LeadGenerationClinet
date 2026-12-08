@@ -11,6 +11,9 @@ const PUBLIC_META_PAGE_PATHS = new Set([
   '/application-success',
   '/privacy-policy',
   '/terms-and-conditions',
+  '/cookie-policy',
+  '/accessibility',
+  '/acceptable-use',
 ]);
 
 const PAGE_VIEW_DEDUPE_MS = 1000;

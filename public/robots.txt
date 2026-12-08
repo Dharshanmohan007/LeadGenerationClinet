@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /dsa
+Disallow: /dsa/
+Disallow: /super-admin
+Disallow: /super-admin/
+Disallow: /application-success
+Disallow: /api/
+
+Sitemap: https://lead-generation-clinet.vercel.app/sitemap.xml

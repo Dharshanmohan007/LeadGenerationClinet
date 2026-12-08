@@ -572,7 +572,7 @@ describe('Phase 11: Advertising Consent Management & Privacy Disclosure', () => 
       1
     );
 
-    // Verify CSP Report-Only in vercel.json stays strict, non-enforcing, and limits Meta origins strictly to Phase 12 minimum hosts
+    // Verify enforcing CSP in vercel.json stays strict and limits Meta origins without wildcards
     const vercelJson = JSON.parse(
       fs.readFileSync(path.join(CLIENT_ROOT, 'vercel.json'), 'utf8')
     );
@@ -582,12 +582,13 @@ describe('Phase 11: Advertising Consent Management & Privacy Disclosure', () => 
     const cspEnforced = vercelJson.headers?.[0]?.headers?.find(
       (h) => h.key === 'Content-Security-Policy'
     );
+    assert.ok(cspEnforced);
     assert.ok(cspReportOnly);
-    assert.equal(cspEnforced, undefined);
-    assert.ok(!cspReportOnly.value.includes('unsafe-eval'));
-    assert.ok(!/(^|\s)\*(\s|;|$)/.test(cspReportOnly.value));
-    assert.ok(!cspReportOnly.value.includes('*.facebook.'));
-    assert.ok(cspReportOnly.value.includes("object-src 'none'"));
-    assert.ok(cspReportOnly.value.includes("frame-ancestors 'none'"));
+    assert.ok(!cspEnforced.value.includes('unsafe-eval'));
+    assert.ok(!/(^|\s)\*(\s|;|$)/.test(cspEnforced.value));
+    assert.ok(!cspEnforced.value.includes('*.facebook.'));
+    assert.ok(cspEnforced.value.includes("object-src 'none'"));
+    assert.ok(cspEnforced.value.includes("frame-ancestors 'none'"));
+    assert.ok(cspReportOnly.value.includes("require-trusted-types-for 'script'"));
   });
 });

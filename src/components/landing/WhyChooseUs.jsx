@@ -3,21 +3,21 @@ import Button from '../common/Button';
 
 const PILLARS = [
   {
-    title: 'Enquiry Platform Clarity',
+    title: 'How MUKTIVA Differs from a Bank or Lender',
     description:
-      'MUKTIVA operates transparently as an enquiry and referral platform connecting personal loan seekers with lending/distribution partners — never pretending to be a bank.',
+      'MUKTIVA is an enquiry and referral platform — not a bank, NBFC, or direct lender. We do not underwrite loans, disburse funds, or set interest rates; final credit decisions rest strictly with the relevant lending partner.',
     icon: Handshake,
   },
   {
-    title: 'Zero Sensitive KYC at First Contact',
+    title: 'Who Can Submit a Loan Enquiry',
     description:
-      'We do not ask for PAN numbers, Aadhaar numbers, bank passwords, or OTPs during initial enquiry submission.',
+      'Salaried employees and self-employed professionals or business owners across Indian cities seeking ₹1 lakh to ₹20 lakh can submit an enquiry — including applicants seeking CIBIL score guidance or options after a bank rejection.',
     icon: Shield,
   },
   {
-    title: 'Full Review & Consent Control',
+    title: 'What Information We Collect & Why',
     description:
-      'You inspect every field from Steps 1 and 2 on a dedicated review screen and provide explicit consent before anything is submitted.',
+      'Your name, mobile number, city, employment, monthly income, existing EMI, and loan purpose help our team or partner understand your requirement before reaching out — without asking for PAN, Aadhaar, or bank credentials upfront.',
     icon: Eye,
   },
 ];
@@ -29,32 +29,32 @@ export default function WhyChooseUs() {
         <div className="grid items-center gap-10 lg:grid-cols-12">
           {/* Left Narrative */}
           <div className="lg:col-span-6">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-lf-green">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-lf-green-dark sm:text-sm">
               About Us &amp; Why Choose MUKTIVA
             </p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight text-lf-navy sm:text-4xl">
               Built Around Trust, Clarity, and Respect for Your Time
             </h2>
             <p className="mt-4 text-base leading-relaxed text-lf-muted">
-              Finding a personal loan should start with honest communication.
-              MUKTIVA helps you express your borrowing requirement cleanly so our
-              team or a relevant lending partner can evaluate and discuss next
-              steps with you directly.
+              Exploring personal loan options in India should start with
+              straightforward information. MUKTIVA captures your borrowing
+              requirement in three clean steps so our support desk or a relevant
+              lending partner can discuss potential options with you directly.
             </p>
 
             <ul className="mt-6 space-y-3">
               {[
                 'Clear separation between initial enquiry and lender verification',
-                'Supports ₹1 lakh to ₹20 lakh personal loan requirements',
-                'Immediate backend-confirmed reference ID for your records',
-                'Transparent privacy notice and voluntary consent workflow',
+                'Supports ₹1 lakh to ₹20 lakh personal loan enquiries across India',
+                'Official server-generated reference ID immediately after submission',
+                'Direct support contact via hunchmind.contact@gmail.com (Mon – Sat)',
               ].map((point) => (
                 <li
                   key={point}
                   className="flex items-start gap-2.5 text-sm font-semibold text-lf-ink"
                 >
                   <CheckCircle2
-                    className="mt-0.5 h-5 w-5 shrink-0 text-lf-green"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-lf-green-dark"
                     aria-hidden="true"
                   />
                   <span>{point}</span>
@@ -62,9 +62,12 @@ export default function WhyChooseUs() {
               ))}
             </ul>
 
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button to="/apply" variant="secondary" size="md">
                 Start Your Enquiry
+              </Button>
+              <Button to="/privacy-policy" variant="outline" size="md">
+                Review Privacy Policy
               </Button>
             </div>
           </div>
@@ -78,7 +81,7 @@ export default function WhyChooseUs() {
                   key={pillar.title}
                   className="flex items-start gap-4 rounded-[15px] border border-lf-line bg-white p-5 sm:p-6"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green-dark">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>

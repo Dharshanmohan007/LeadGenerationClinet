@@ -169,6 +169,8 @@ export default function AdvertisingConsentManager() {
     acceptAdvertisingCookies,
     rejectAdvertisingCookies,
     withdrawAdvertisingConsent,
+    analyticsEnabled,
+    setAnalyticsEnabled,
     openPreferences,
     closePreferences,
   } = usePrivacyConsent();
@@ -304,13 +306,13 @@ export default function AdvertisingConsentManager() {
           role="region"
           aria-label="Advertising cookie preferences"
           data-testid="advertising-consent-banner"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-lf-line bg-white/97 p-4 shadow-[0_-10px_35px_rgba(16,37,65,0.12)] backdrop-blur sm:p-5"
+          className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-lf-line bg-white/97 p-4 shadow-[0_-10px_35px_rgba(16,37,65,0.12)] backdrop-blur sm:p-5"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-3xl space-y-1.5">
               <div className="flex items-center gap-2">
                 <Shield
-                  className="h-4 w-4 shrink-0 text-lf-green"
+                  className="h-4 w-4 shrink-0 text-lf-green-dark"
                   aria-hidden="true"
                 />
                 <h2 className="text-sm font-extrabold text-lf-navy sm:text-base">
@@ -325,9 +327,16 @@ export default function AdvertisingConsentManager() {
                 reject, or change your preference anytime.{' '}
                 <Link
                   to="/privacy-policy"
-                  className="font-bold text-lf-green underline hover:text-lf-green-dark"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
                 >
                   Privacy Policy
+                </Link>{' '}
+                &middot;{' '}
+                <Link
+                  to="/cookie-policy"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  Cookie Policy
                 </Link>
               </p>
             </div>
@@ -378,12 +387,12 @@ export default function AdvertisingConsentManager() {
           aria-modal="true"
           aria-labelledby="muktiva-advertising-preferences-title"
           data-testid="advertising-preferences-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-lf-navy/60 p-4 backdrop-blur-xs focus:outline-none"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-lf-navy/60 p-4 backdrop-blur-xs focus:outline-none"
         >
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[18px] border border-lf-line bg-white p-6 shadow-[0_24px_65px_rgba(16,37,65,0.24)] sm:p-7">
             <div className="flex items-start justify-between gap-4 border-b border-lf-line pb-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green-dark">
                   <Shield className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -416,7 +425,7 @@ export default function AdvertisingConsentManager() {
                   <h3 className="text-sm font-bold text-lf-navy">
                     Essential Website Functionality
                   </h3>
-                  <span className="rounded-full border border-lf-green-border bg-lf-green-soft px-2.5 py-0.5 text-[11px] font-bold text-lf-green-dark">
+                  <span className="rounded-full border border-lf-green-border bg-lf-green-soft px-2.5 py-0.5 text-xs font-bold text-lf-green-dark">
                     Always Enabled
                   </span>
                 </div>
@@ -424,6 +433,39 @@ export default function AdvertisingConsentManager() {
                   Keeps navigation, enquiry form validation, security protections,
                   and session handling working cleanly. Rejecting advertising
                   cookies never restricts essential features.
+                </p>
+              </div>
+
+              {/* Analytics Measurement Card (Google Analytics 4) */}
+              <div className="rounded-xl border border-lf-line bg-white p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="max-w-md">
+                    <h3 className="text-sm font-bold text-lf-navy">
+                      Google Analytics 4 (Measurement)
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#40536a] sm:text-sm">
+                      Helps measure aggregate page visits and form interactions
+                      with path and query PII sanitization enabled. Never sells or
+                      exposes enquiry form values.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isSaving}
+                    onClick={() => setAnalyticsEnabled?.(!analyticsEnabled)}
+                  >
+                    {analyticsEnabled !== false
+                      ? 'Pause Analytics'
+                      : 'Enable Analytics'}
+                  </Button>
+                </div>
+                <p className="mt-2 text-xs text-lf-muted">
+                  Analytics status:{' '}
+                  <strong className="text-lf-navy">
+                    {analyticsEnabled !== false ? 'Active' : 'Paused on this browser'}
+                  </strong>
                 </p>
               </div>
 
@@ -493,7 +535,7 @@ export default function AdvertisingConsentManager() {
               <Link
                 to="/privacy-policy"
                 onClick={closePreferences}
-                className="text-center text-xs font-bold text-lf-green underline hover:text-lf-green-dark sm:text-left sm:text-sm"
+                className="text-center text-xs font-bold text-lf-green-dark underline hover:text-lf-navy sm:text-left sm:text-sm"
               >
                 View Privacy Policy
               </Link>

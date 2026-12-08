@@ -1,18 +1,30 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import AdvertisingConsentManager from './AdvertisingConsentManager';
+import { usePrivacyConsent } from '../../context/PrivacyConsentContext';
 import Navbar from './Navbar';
 import Footer from './Footer';
 
+const AdvertisingConsentManager = lazy(() => import('./AdvertisingConsentManager'));
+
 export default function PublicLayout() {
   const { pathname, hash } = useLocation();
+  const { hasLoaded, decision, isPreferencesOpen } = usePrivacyConsent();
+  const shouldRenderConsentUi =
+    hasLoaded && (decision === null || isPreferencesOpen);
 
   useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
     if (hash) {
       const targetId = hash.replace('#', '');
       const element = document.getElementById(targetId);
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        element.scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
         return;
       }
     }
@@ -23,7 +35,7 @@ export default function PublicLayout() {
     <div className="min-h-screen flex flex-col bg-lf-bg text-lf-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-lf-green focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-lf-green-dark focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
       >
         Skip to main content
       </a>
@@ -32,7 +44,11 @@ export default function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
-      <AdvertisingConsentManager />
+      {shouldRenderConsentUi && (
+        <Suspense fallback={null}>
+          <AdvertisingConsentManager />
+        </Suspense>
+      )}
     </div>
   );
 }

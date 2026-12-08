@@ -379,6 +379,7 @@ export default function TelegramNotificationSettings() {
                   >
                     Open Telegram
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 )}
 

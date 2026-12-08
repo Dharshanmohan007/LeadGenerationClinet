@@ -9,10 +9,13 @@ const DB_NAME = 'muktiva_privacy_preferences';
 const DB_VERSION = 1;
 const STORE_NAME = 'preferences';
 const CONSENT_RECORD_KEY = 'meta_advertising_consent';
+const ANALYTICS_OPT_OUT_KEY = 'ga_analytics_opt_out';
+const GA_MEASUREMENT_ID = 'G-QJ0G2K0TYP';
 
 const VALID_DECISIONS = new Set(['accepted', 'rejected', 'withdrawn']);
 
 let fallbackMemoryRecord = null;
+let fallbackAnalyticsOptOut = false;
 const subscribers = new Set();
 
 const SERVER_SNAPSHOT = Object.freeze({
@@ -23,6 +26,7 @@ const SERVER_SNAPSHOT = Object.freeze({
   isAccepted: false,
   isRejected: false,
   isWithdrawn: false,
+  analyticsEnabled: true,
   isPreferencesOpen: false,
 });
 
@@ -30,7 +34,16 @@ let currentSnapshot = Object.freeze({
   ...SERVER_SNAPSHOT,
 });
 
-function buildSnapshot(record, { hasLoaded, isPreferencesOpen }) {
+function syncGaDisableFlag(analyticsEnabled) {
+  if (typeof window !== 'undefined') {
+    window[`ga-disable-${GA_MEASUREMENT_ID}`] = analyticsEnabled === false;
+  }
+}
+
+function buildSnapshot(
+  record,
+  { hasLoaded, isPreferencesOpen, analyticsEnabled = !fallbackAnalyticsOptOut }
+) {
   const validRecord = validateConsentRecord(record);
   const decision = validRecord ? validRecord.decision : null;
 
@@ -42,6 +55,7 @@ function buildSnapshot(record, { hasLoaded, isPreferencesOpen }) {
     isAccepted: decision === 'accepted',
     isRejected: decision === 'rejected',
     isWithdrawn: decision === 'withdrawn',
+    analyticsEnabled: Boolean(analyticsEnabled),
     isPreferencesOpen: Boolean(isPreferencesOpen),
   });
 }
@@ -206,9 +220,87 @@ async function writeRecordToIndexedDb(record) {
   });
 }
 
+async function readAnalyticsOptOutFromIndexedDb() {
+  const db = await openPreferencesDatabase();
+  if (!db) {
+    return fallbackAnalyticsOptOut;
+  }
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.get(ANALYTICS_OPT_OUT_KEY);
+      req.onsuccess = () => {
+        const optOut = Boolean(req.result?.optOut === true);
+        fallbackAnalyticsOptOut = optOut;
+        resolve(optOut);
+      };
+      req.onerror = () => resolve(fallbackAnalyticsOptOut);
+      tx.oncomplete = () => {
+        try {
+          db.close?.();
+        } catch {
+          // Ignore close errors.
+        }
+      };
+    } catch {
+      try {
+        db.close?.();
+      } catch {
+        // Ignore close errors.
+      }
+      resolve(fallbackAnalyticsOptOut);
+    }
+  });
+}
+
+async function writeAnalyticsOptOutToIndexedDb(optOut) {
+  fallbackAnalyticsOptOut = Boolean(optOut);
+  const db = await openPreferencesDatabase();
+  if (!db) return true;
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.put({
+        key: ANALYTICS_OPT_OUT_KEY,
+        optOut: Boolean(optOut),
+        updatedAt: new Date().toISOString(),
+      });
+      tx.oncomplete = () => {
+        try {
+          db.close?.();
+        } catch {
+          // Ignore close errors.
+        }
+        resolve(true);
+      };
+      tx.onerror = () => {
+        try {
+          db.close?.();
+        } catch {
+          // Ignore close errors.
+        }
+        resolve(false);
+      };
+    } catch {
+      try {
+        db.close?.();
+      } catch {
+        // Ignore close errors.
+      }
+      resolve(false);
+    }
+  });
+}
+
 const defaultStorageAdapter = {
   read: readRecordFromIndexedDb,
   write: writeRecordToIndexedDb,
+  readAnalyticsOptOut: readAnalyticsOptOutFromIndexedDb,
+  writeAnalyticsOptOut: writeAnalyticsOptOutToIndexedDb,
 };
 
 function syncMetaPixelConsentForDecision(decision, { loadedSession = false } = {}) {
@@ -234,11 +326,22 @@ export async function hydrateAdvertisingConsent({
   storage = defaultStorageAdapter,
 } = {}) {
   let rawRecord = null;
+  let analyticsOptOut = false;
   try {
     rawRecord = await storage.read();
   } catch {
     rawRecord = null;
   }
+
+  try {
+    if (typeof storage.readAnalyticsOptOut === 'function') {
+      analyticsOptOut = Boolean(await storage.readAnalyticsOptOut());
+    }
+  } catch {
+    analyticsOptOut = false;
+  }
+
+  syncGaDisableFlag(!analyticsOptOut);
 
   const validRecord = validateConsentRecord(rawRecord);
   const decision = validRecord ? validRecord.decision : null;
@@ -254,9 +357,36 @@ export async function hydrateAdvertisingConsent({
   const nextSnapshot = buildSnapshot(validRecord, {
     hasLoaded: true,
     isPreferencesOpen: currentSnapshot.isPreferencesOpen,
+    analyticsEnabled: !analyticsOptOut,
   });
   emitChange(nextSnapshot);
   return nextSnapshot;
+}
+
+export async function setAnalyticsPreference(
+  enabled,
+  { storage = defaultStorageAdapter } = {}
+) {
+  const analyticsEnabled = enabled !== false;
+  const optOut = !analyticsEnabled;
+  syncGaDisableFlag(analyticsEnabled);
+
+  try {
+    if (typeof storage.writeAnalyticsOptOut === 'function') {
+      await storage.writeAnalyticsOptOut(optOut);
+    }
+  } catch {
+    // Ignore storage failures.
+  }
+
+  emitChange(
+    Object.freeze({
+      ...currentSnapshot,
+      hasLoaded: true,
+      analyticsEnabled,
+    })
+  );
+  return analyticsEnabled;
 }
 
 async function persistConsentDecision(decision, { storage = defaultStorageAdapter } = {}) {
@@ -278,6 +408,7 @@ async function persistConsentDecision(decision, { storage = defaultStorageAdapte
   const nextSnapshot = buildSnapshot(record, {
     hasLoaded: true,
     isPreferencesOpen: false,
+    analyticsEnabled: currentSnapshot.analyticsEnabled,
   });
   emitChange(nextSnapshot);
   return nextSnapshot;
@@ -336,7 +467,9 @@ export function subscribeAdvertisingConsent(listener) {
 export function resetAdvertisingConsentForTesting({ clearMemoryRecord = true } = {}) {
   if (clearMemoryRecord) {
     fallbackMemoryRecord = null;
+    fallbackAnalyticsOptOut = false;
   }
+  syncGaDisableFlag(true);
   currentSnapshot = Object.freeze({
     ...SERVER_SNAPSHOT,
   });

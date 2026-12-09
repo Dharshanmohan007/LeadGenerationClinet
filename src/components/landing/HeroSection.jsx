@@ -1,10 +1,24 @@
+import { Link } from 'react-router-dom';
 import {
+  ArrowLeftRight,
   ArrowRight,
+  Building2,
   Check,
-  ChevronDown,
-  ShieldCheck,
+  Heart,
+  Layers,
+  Lock,
+  Play,
+  Wallet,
 } from 'lucide-react';
+import BrandLogo from '../common/BrandLogo';
 import Button from '../common/Button';
+
+const HERO_SERVICE_CHIPS = [
+  { label: 'Personal Loan', icon: Wallet },
+  { label: 'Loan Transfer', icon: ArrowLeftRight },
+  { label: 'Debt Consolidation', icon: Layers },
+  { label: 'Business & Property Loan', icon: Building2 },
+];
 
 export default function HeroSection() {
   function scrollToHowItWorks() {
@@ -23,38 +37,53 @@ export default function HeroSection() {
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-lf-navy text-white"
+      className="hero-surface-bg relative overflow-hidden pb-10 pt-8 sm:pb-12 sm:pt-12 lg:pt-14"
     >
-      {/* Subtle Navy & Emerald ambient accents */}
+      {/* Subtle soft-blue bottom wave arch */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(21,155,119,0.16),transparent_46%),radial-gradient(circle_at_bottom_left,rgba(24,56,88,0.85),transparent_55%)]"
+        className="pointer-events-none absolute -bottom-24 -right-12 hidden h-56 w-[640px] -rotate-6 rounded-t-full bg-[#DCEEFF]/90 md:block"
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8 lg:py-22">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Copy */}
-          <div className="lg:col-span-7">
-            <p className="text-xs font-extrabold uppercase tracking-[1.4px] text-lf-mint sm:text-sm">
-              A simpler way to check personal loan options in India
-            </p>
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          {/* Left Copy — exact layout and copy per Image 1 */}
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E2EDFB] bg-white px-4 py-1.5 text-xs font-bold text-[#334B7B] shadow-[0_5px_18px_rgba(35,77,145,0.055)] sm:text-[13px]">
+              <Heart className="h-3.5 w-3.5 text-[#5D74A3]" aria-hidden="true" />
+              <span>Trusted Financial Partner</span>
+            </div>
 
-            <h1 className="mt-4 text-4xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl lg:text-[52px] lg:leading-[1.08]">
-              Personal loan enquiry and options in India, made easier.
+            <h1 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#102B68] sm:text-[48px] lg:text-[56px]">
+              Get Personal Loan
+              <br />
+              Up to{' '}
+              <span className="mt-1 inline-block rounded-xl bg-[#FFD12F] px-3.5 py-0.5 text-[#102B68]">
+                ₹5–10 LAKH
+              </span>
+              <br />
+              in Just Minutes
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#cfdae5] sm:text-[17px]">
-              Tell us what you need. Submit a free personal loan enquiry for ₹1
-              lakh to ₹20 lakh — whether you are exploring personal loan
-              eligibility, seeking CIBIL score guidance, or checking options
-              after a bank rejection — and our team or a disclosed partner can
-              reach out with your permission.
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#52627E] sm:text-base">
+              Simple digital application. Clear guidance. Support through your
+              loan journey.
             </p>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            {/* Rate Highlight with yellow vertical rule */}
+            <div className="mt-5 border-l-4 border-[#FFD12F] pl-4">
+              <p className="text-xs font-bold text-[#20345E] sm:text-sm">
+                Interest starting at just
+              </p>
+              <strong className="tabular-nums mt-0.5 block text-3xl font-extrabold tracking-tight text-[#1558D6] sm:text-[38px] sm:leading-[1.12]">
+                10.09%*
+              </strong>
+            </div>
+
+            {/* Two Primary/Secondary CTAs */}
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button to="/apply" size="lg">
-                Start Loan Enquiry
+                Apply Now
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Button>
               <Button
@@ -63,93 +92,115 @@ export default function HeroSection() {
                 size="lg"
                 onClick={scrollToHowItWorks}
               >
-                How Enquiry Works
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                <Play className="h-3.5 w-3.5 text-[#18336D]" aria-hidden="true" />
+                How It Works
               </Button>
             </div>
 
-            {/* Trust Checkmarks */}
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#c4d1de] sm:text-sm">
-              {[
-                'Simple 3-step enquiry',
-                'Your choice to proceed',
-                'Privacy-conscious process',
-              ].map((item) => (
-                <span key={item} className="inline-flex items-center gap-1.5">
-                  <Check
-                    className="h-3.5 w-3.5 stroke-[3] text-[#69d2ae]"
-                    aria-hidden="true"
-                  />
-                  {item}
-                </span>
-              ))}
-            </div>
-
-            {/* Pill Highlights */}
-            <div className="mt-5 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-[#e4edf5]">
-                <Check className="h-3.5 w-3.5 text-[#69d2ae]" aria-hidden="true" />
-                No obligation to apply
+            <p className="mt-5 flex items-center gap-2.5 text-xs font-medium text-[#52627E] sm:text-sm">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[#20BD62] shadow-[0_0_8px_rgba(32,189,98,0.65)]"
+              />
+              <span>
+                Your information is handled securely and only used for stated
+                purposes.
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-[#e4edf5]">
-                <Check className="h-3.5 w-3.5 text-[#69d2ae]" aria-hidden="true" />
-                No document upload at enquiry stage
-              </span>
-            </div>
+            </p>
           </div>
 
-          {/* Right White Hero Card */}
-          <div className="lg:col-span-5">
-            <div className="rounded-[20px] bg-white p-6 text-lf-ink shadow-[0_25px_70px_rgba(0,0,0,0.22)] sm:p-7">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-bold text-lf-navy">
-                    Start with a few details
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-lf-muted">
-                    Share your requirement. A relevant lending partner makes the
-                    final eligibility and approval decision.
-                  </p>
-                </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green-dark">
-                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                </span>
+          {/* Right Mobile Mockup + Yellow Circle + Separated Service Chips matching Image 1 */}
+          <div className="relative flex min-h-[400px] flex-col items-center justify-center sm:min-h-[430px] sm:flex-row sm:gap-6 lg:col-span-6 lg:justify-center">
+            {/* Large Yellow Circle positioned behind right side of phone & floating service cards */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[58%] top-1/2 h-[330px] w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFCF28] opacity-95 sm:left-[62%] sm:h-[395px] sm:w-[395px]"
+            />
+
+            {/* Sleek White Phone Mockup matching Image 1 proportions */}
+            <div className="relative z-10 flex h-[372px] w-[224px] shrink-0 flex-col items-center rounded-[38px] border-[7px] border-[#1A202C] bg-white px-4 pb-5 pt-10 text-center shadow-[0_22px_50px_rgba(20,50,100,0.18)] sm:h-[392px] sm:w-[232px]">
+              {/* Top Phone Notch */}
+              <div
+                aria-hidden="true"
+                className="absolute left-1/2 top-1.5 h-3.5 w-[74px] -translate-x-1/2 rounded-b-xl bg-[#151B25]"
+              />
+
+              <div className="mb-7 mt-1 flex justify-center">
+                <BrandLogo size="sm" surface="light" showTagline={false} />
               </div>
 
-              <div className="mt-5 divide-y divide-lf-line text-sm">
-                <div className="flex items-center justify-between gap-3 py-3.5">
-                  <span className="text-lf-muted">Loan enquiry range</span>
-                  <strong className="tabular-nums font-bold text-lf-navy">
-                    ₹1 lakh – ₹20 lakh*
-                  </strong>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-3.5">
-                  <span className="text-lf-muted">Who can enquire?</span>
-                  <strong className="font-bold text-lf-navy">
-                    Salaried / Self-employed
-                  </strong>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-3.5">
-                  <span className="text-lf-muted">Enquiry steps</span>
-                  <strong className="font-bold text-lf-navy">
-                    3 simple steps (~2 mins)
-                  </strong>
-                </div>
+              {/* Crisp white-center emerald ring checkmark matching Image 1 */}
+              <div className="mb-4 flex h-[76px] w-[76px] items-center justify-center rounded-full border-[5px] border-[#22C55E] bg-white text-[#22C55E]">
+                <Check className="h-9 w-9 stroke-[2.25]" aria-hidden="true" />
               </div>
 
-              <div className="mt-5">
-                <Button to="/apply" fullWidth size="md">
-                  Submit an enquiry
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Button>
-              </div>
+              <h2 className="text-[21px] font-extrabold leading-[1.18] text-[#102B68]">
+                Application
+                <br />
+                Journey
+              </h2>
 
-              <p className="mt-3 text-xs leading-relaxed text-lf-muted">
-                *Illustrative enquiry range. MUKTIVA is a loan enquiry and
-                referral platform; actual loan terms, interest rates, and
-                approval are determined independently by the lending partner.
-              </p>
+              <Link
+                to="/customer/login"
+                className="mt-auto block w-full rounded-xl bg-[#EAF4FF] px-3 py-2.5 text-xs font-extrabold text-[#1558D6] transition-colors hover:bg-[#DCEEFF]"
+              >
+                Track your application
+              </Link>
             </div>
+
+            {/* Service Chips separated cleanly to the right of phone (no overlap!) */}
+            <div className="relative z-20 mt-4 grid w-full grid-cols-2 gap-2.5 sm:mt-0 sm:flex sm:w-[222px] sm:flex-col sm:gap-3">
+              {HERO_SERVICE_CHIPS.map((chip) => {
+                const Icon = chip.icon;
+                return (
+                  <div
+                    key={chip.label}
+                    className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-[#EDF2FA] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#102B68] shadow-[0_10px_24px_rgba(26,66,130,0.09)] sm:px-4 sm:py-3 sm:text-[13px]"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EDF5FF] text-[#1558D6]">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="leading-snug">{chip.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* 4-column Trustbar matching Image 1 bottom strip */}
+        <div className="mt-9 grid grid-cols-2 gap-4 rounded-[22px] border border-[#EDF2FA] bg-white px-5 py-5 shadow-[0_12px_28px_rgba(27,67,130,0.065)] lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#E6EDF7]">
+          <div className="px-3 text-center">
+            <strong className="tabular-nums block text-xl font-extrabold text-[#1558D6] sm:text-[22px]">
+              100%
+            </strong>
+            <span className="mt-0.5 block text-xs font-bold text-[#102B68] sm:text-sm">
+              Digital Process
+            </span>
+          </div>
+          <div className="border-l border-[#E6EDF7] px-3 text-center lg:border-l-0">
+            <strong className="inline-flex items-center justify-center gap-1 text-xl font-extrabold text-[#1558D6] sm:text-[22px]">
+              <Check className="h-5 w-5 stroke-[2.75]" aria-hidden="true" />
+            </strong>
+            <span className="mt-0.5 block text-xs font-bold text-[#102B68] sm:text-sm">
+              Guided Application
+            </span>
+          </div>
+          <div className="border-t border-[#E6EDF7] px-3 pt-3 text-center lg:border-t-0 lg:pt-0">
+            <strong className="tabular-nums block text-xl font-extrabold text-[#1558D6] sm:text-[22px]">
+              24/7
+            </strong>
+            <span className="mt-0.5 block text-xs font-bold text-[#102B68] sm:text-sm">
+              Application Access
+            </span>
+          </div>
+          <div className="border-l border-t border-[#E6EDF7] px-3 pt-3 text-center lg:border-l-0 lg:border-t-0 lg:pt-0">
+            <strong className="inline-flex items-center justify-center gap-1.5 text-xl font-extrabold text-[#1558D6] sm:text-[22px]">
+              <Lock className="h-5 w-5" aria-hidden="true" />
+            </strong>
+            <span className="mt-0.5 block text-xs font-bold text-[#102B68] sm:text-sm">
+              Secure Document Handling
+            </span>
           </div>
         </div>
       </div>

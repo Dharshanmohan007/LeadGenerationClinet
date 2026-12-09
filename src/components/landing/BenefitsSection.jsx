@@ -1,121 +1,140 @@
+import { Link } from 'react-router-dom';
 import {
-  Briefcase,
-  FileCheck2,
-  IndianRupee,
-  ListChecks,
-  Lock,
-  ShieldCheck,
+  ArrowLeftRight,
+  ArrowRight,
+  Building2,
+  Compass,
+  Home,
+  Layers,
+  Wallet,
 } from 'lucide-react';
 
-const BENEFITS = [
+const SOLUTIONS = [
   {
-    title: '₹1 Lakh to ₹20 Lakh Enquiry Range',
+    title: 'Personal Loan',
+    productParam: 'Personal Loan',
     description:
-      'Share personal loan requirements spanning ₹1,00,000 to ₹20,00,000 for medical needs, education, home renovation, family expenses, or debt consolidation.',
-    icon: IndianRupee,
+      'Explore personal loan options in India for ₹1 lakh to ₹20 lakh based on your declared income, employment, and lender criteria.',
+    cta: 'Explore & apply',
+    icon: Wallet,
   },
   {
-    title: 'Guided 3-Step Loan Enquiry Assistance',
+    title: 'Loan Transfer',
+    productParam: 'Loan Transfer',
     description:
-      'Enter basic personal details, share your income and loan requirement, and inspect every entry before giving consent — fast and clear on mobile or desktop.',
-    icon: ListChecks,
+      'Review whether transferring an existing personal obligation may suit your repayment structure with lending partner evaluation.',
+    cta: 'Explore & apply',
+    icon: ArrowLeftRight,
   },
   {
-    title: 'Zero Platform Enquiry Fee',
+    title: 'Debt Consolidation',
+    productParam: 'Debt Consolidation',
     description:
-      'Submitting a personal loan enquiry on MUKTIVA is completely free. There are no upfront enquiry charges or hidden consultation fees.',
-    icon: ShieldCheck,
+      'Share your existing EMIs and commitments for a structured review of debt consolidation enquiry pathways.',
+    cta: 'Explore & apply',
+    icon: Layers,
   },
   {
-    title: 'Privacy-First Initial Intake',
+    title: 'Business Loan',
+    productParam: 'Business Loan',
     description:
-      'We collect only the essential contact and requirement fields needed to respond and do not ask for PAN, Aadhaar, OTPs, or bank logins here.',
-    icon: Lock,
+      'Submit requirements for self-employed or business financing options tailored to your operational profile.',
+    cta: 'Explore & apply',
+    icon: Building2,
   },
   {
-    title: 'Salaried, Self-Employed & Credit Guidance',
+    title: 'Property Loan',
+    productParam: 'Property Loan',
     description:
-      'Whether you have steady salaried income, run a business, want CIBIL score guidance, or are reviewing options after a bank rejection, you can submit an enquiry.',
-    icon: Briefcase,
+      'Discuss property-backed loan enquiry options clearly with the support desk and relevant partners.',
+    cta: 'Explore & apply',
+    icon: Home,
   },
   {
-    title: 'Review Before Consent & Reference ID',
+    title: 'CIBIL & Post-Rejection Guidance',
+    productParam: 'Personal Loan',
     description:
-      'Edit any step before submitting, give explicit consent, and receive a server-issued reference ID immediately upon confirmation.',
-    icon: FileCheck2,
+      'Get practical guidance on CIBIL readiness or exploring structured options after a bank rejection before re-applying.',
+    cta: 'Request guidance',
+    icon: Compass,
   },
 ];
 
 export default function BenefitsSection() {
   return (
-    <section id="benefits" className="bg-lf-bg py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="solutions" className="bg-[#F7FAFF] py-16 sm:py-20">
+      <div id="benefits" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-lf-green-dark sm:text-sm">
-            Benefits of MUKTIVA
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#1558D6] sm:text-sm">
+            Loan Solutions &amp; Benefits
           </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-lf-navy sm:text-4xl">
-            Clear Loan Application Assistance Without Clutter
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#102B68] sm:text-4xl">
+            Our Loan Solutions
           </h2>
-          <p className="mt-3 text-base text-lf-muted">
-            We ask only for the details needed to understand your personal loan
-            enquiry and connect you transparently.
+          <p className="mt-3 text-base leading-relaxed text-[#52627E]">
+            Explore the support you need. Final offers, interest rates, and
+            approval decisions are determined independently by the lending partner.
           </p>
         </div>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {BENEFITS.map((benefit) => {
-            const Icon = benefit.icon;
+          {SOLUTIONS.map((item) => {
+            const Icon = item.icon;
             return (
               <article
-                key={benefit.title}
-                className="group rounded-[15px] border border-lf-line bg-white p-6 transition-all duration-200 hover:border-lf-green/50 hover:shadow-[0_18px_55px_rgba(16,37,65,0.08)]"
+                key={item.title}
+                className="group flex flex-col justify-between rounded-[20px] border border-[#E7EDF6] bg-white p-6 shadow-[0_9px_26px_rgba(25,63,125,0.045)] transition-all duration-200 hover:-translate-y-1 hover:border-[#C9DCFF] hover:shadow-[0_16px_34px_rgba(25,63,125,0.09)]"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-lf-green-soft text-lf-green-dark transition-colors group-hover:bg-lf-green group-hover:text-white">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                <div>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#EDF5FF] text-[#1558D6] transition-colors group-hover:bg-[#1558D6] group-hover:text-white">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-extrabold text-[#102B68]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#52627E]">
+                    {item.description}
+                  </p>
                 </div>
-                <h3 className="mt-4 text-base font-bold text-lf-navy">
-                  {benefit.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-lf-muted">
-                  {benefit.description}
-                </p>
+                <div className="mt-5 pt-2">
+                  <Link
+                    to={`/apply?product=${encodeURIComponent(item.productParam)}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#1558D6] transition-colors hover:text-[#102B68]"
+                  >
+                    <span>{item.cta}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
               </article>
             );
           })}
         </div>
 
-        {/* Summary Stat Strip & Privacy Callout */}
+        {/* Summary Strip & Non-Lender Clarification */}
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-[13px] border border-lf-line bg-white p-4 text-center">
-            <strong className="block text-lg font-bold text-lf-navy">3 steps</strong>
-            <span className="text-xs text-lf-muted sm:text-sm">Simple enquiry flow</span>
+          <div className="rounded-2xl border border-[#E7EDF6] bg-white p-4 text-center shadow-[0_9px_26px_rgba(25,63,125,0.04)]">
+            <strong className="block text-lg font-extrabold text-[#102B68]">
+              3 steps + verification
+            </strong>
+            <span className="text-xs text-[#52627E] sm:text-sm">
+              Structured intake with OTP verification
+            </span>
           </div>
-          <div className="rounded-[13px] border border-lf-line bg-white p-4 text-center">
-            <strong className="block text-lg font-bold text-lf-navy">~2 minutes</strong>
-            <span className="text-xs text-lf-muted sm:text-sm">Approx. completion time</span>
-          </div>
-          <div className="rounded-[13px] border border-lf-line bg-white p-4 text-center">
-            <strong className="tabular-nums block text-lg font-bold text-lf-navy">
+          <div className="rounded-2xl border border-[#E5EDF7] bg-white p-4 text-center shadow-[0_4px_14px_rgba(27,67,130,0.035)]">
+            <strong className="tabular-nums block text-lg font-extrabold text-[#102B68]">
               ₹1L–₹20L*
             </strong>
-            <span className="text-xs text-lf-muted sm:text-sm">Illustrative request range</span>
+            <span className="text-xs text-[#52627E] sm:text-sm">
+              Personal loan enquiry range
+            </span>
           </div>
-        </div>
-
-        <div className="mt-5 flex items-start gap-3.5 rounded-[13px] border border-lf-green-border bg-lf-green-tint p-4 sm:p-5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-lf-green-dark ring-1 ring-lf-green-border">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <strong className="block text-sm font-bold text-lf-navy">
-              Your privacy comes first
+          <div className="rounded-2xl border border-[#E5EDF7] bg-white p-4 text-center shadow-[0_4px_14px_rgba(27,67,130,0.035)]">
+            <strong className="block text-lg font-extrabold text-[#17852E]">
+              Consent-First
             </strong>
-            <p className="mt-1 text-sm leading-relaxed text-[#40536a]">
-              We ask for basic enquiry details only. Never enter PAN, Aadhaar,
-              bank account passwords, OTPs, or identity documents through this
-              initial enquiry form.
-            </p>
+            <span className="text-xs text-[#52627E] sm:text-sm">
+              Separate bureau &amp; enquiry permissions
+            </span>
           </div>
         </div>
       </div>

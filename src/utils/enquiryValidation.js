@@ -237,3 +237,217 @@ export function buildEnquiryPayload(formData) {
     consent: Boolean(formData.consent),
   };
 }
+
+/* ============================================================================
+ * 5-STEP OTP-VERIFIED CUSTOMER APPLICATION CONTRACT
+ * ============================================================================ */
+
+export const PRODUCT_TYPE_OPTIONS = [
+  'Personal Loan',
+  'Loan Transfer',
+  'Debt Consolidation',
+  'Business Loan',
+  'Property Loan',
+];
+
+export const CUSTOMER_EMPLOYMENT_OPTIONS = [
+  'Salaried',
+  'Self-employed',
+  'Business owner',
+  'Other',
+];
+
+export const EXISTING_LOAN_TYPE_OPTIONS = [
+  'Personal loan',
+  'Credit card',
+  'Vehicle loan',
+  'Home / property loan',
+  'Business loan',
+  'Education loan',
+  'None',
+];
+
+export const CUSTOMER_APPLICATION_STEPS = [
+  { number: 1, title: 'Mobile OTP', subtitle: 'Verify 10-digit mobile' },
+  { number: 2, title: 'Personal Details', subtitle: 'Contact & loan product' },
+  { number: 3, title: 'Employment & Finances', subtitle: 'Income, EMI & amount' },
+  { number: 4, title: 'CIBIL Consent & PAN', subtitle: 'Bureau notice & PAN' },
+  { number: 5, title: 'Review & Submit', subtitle: 'Confirm & get Ref ID' },
+];
+
+export const INITIAL_CUSTOMER_APPLICATION = {
+  mobile: '',
+  name: '',
+  email: '',
+  city: '',
+  pincode: '',
+  productType: 'Personal Loan',
+  purpose: 'Personal expenses',
+  employment: 'Salaried',
+  company: '',
+  workLocation: '',
+  experience: '1–2 years',
+  income: '',
+  emi: '0',
+  amount: '300000',
+  hasActiveCreditCards: '',
+  existingLoanTypes: [],
+  cibilConsent: false,
+  pan: '',
+  consent: false,
+};
+
+export const CUSTOMER_STEP_FIELD_MAP = {
+  1: ['mobile'],
+  2: ['name', 'email', 'city', 'pincode', 'productType', 'purpose'],
+  3: ['employment', 'company', 'workLocation', 'experience', 'income', 'emi', 'amount'],
+  4: ['cibilConsent', 'pan'],
+  5: ['consent'],
+};
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PINCODE_REGEX = /^[1-9]\d{5}$/;
+const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+
+export function maskPanDisplay(rawPan = '') {
+  const clean = String(rawPan || '').trim().toUpperCase();
+  if (!PAN_REGEX.test(clean)) return '';
+  return `${clean.slice(0, 2)}XXXXXX${clean.slice(8)}`;
+}
+
+export function validateCustomerField(fieldName, value) {
+  switch (fieldName) {
+    case 'name':
+    case 'mobile':
+    case 'city':
+    case 'income':
+    case 'company':
+    case 'experience':
+    case 'amount':
+    case 'emi':
+    case 'purpose':
+      return validateEnquiryField(fieldName, value);
+
+    case 'email': {
+      const trimmed = String(value ?? '').trim();
+      if (!trimmed) return 'Please enter your email address.';
+      if (!EMAIL_REGEX.test(trimmed) || trimmed.length > 160) {
+        return 'Enter a valid email address.';
+      }
+      return '';
+    }
+
+    case 'pincode': {
+      const digits = String(value ?? '').trim();
+      if (!digits) return 'Please enter your 6-digit PIN code.';
+      if (!PINCODE_REGEX.test(digits)) {
+        return 'Enter a valid 6-digit Indian PIN code.';
+      }
+      return '';
+    }
+
+    case 'productType': {
+      if (!PRODUCT_TYPE_OPTIONS.includes(value)) {
+        return 'Please select a loan product.';
+      }
+      return '';
+    }
+
+    case 'employment': {
+      if (!CUSTOMER_EMPLOYMENT_OPTIONS.includes(value)) {
+        return 'Please select your employment type.';
+      }
+      return '';
+    }
+
+    case 'workLocation': {
+      const trimmed = String(value ?? '').trim();
+      if (!trimmed) return 'Please enter your work location.';
+      if (trimmed.length < 2) return 'Work location must be at least 2 characters.';
+      if (trimmed.length > 80) return 'Work location cannot exceed 80 characters.';
+      return '';
+    }
+
+    case 'cibilConsent': {
+      if (value !== true) {
+        return 'Please review and tick the separate CIBIL consent box to enable PAN verification.';
+      }
+      return '';
+    }
+
+    case 'pan': {
+      const normalized = String(value ?? '').trim().toUpperCase();
+      if (!normalized) return 'Please enter your 10-character PAN number.';
+      if (!PAN_REGEX.test(normalized)) {
+        return 'Enter a valid 10-character PAN (e.g., ABCDE1234F).';
+      }
+      return '';
+    }
+
+    case 'consent': {
+      if (value !== true) {
+        return 'You must review and accept the general enquiry & privacy consent before submitting.';
+      }
+      return '';
+    }
+
+    default:
+      return '';
+  }
+}
+
+export function validateCustomerStep(stepNumber, formData) {
+  const fields = CUSTOMER_STEP_FIELD_MAP[stepNumber] || [];
+  const errors = {};
+  for (const field of fields) {
+    const err = validateCustomerField(field, formData[field]);
+    if (err) errors[field] = err;
+  }
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+}
+
+export function validateCompleteCustomerApplication(formData, startStep = 2) {
+  const allErrors = {};
+  let firstInvalidStep = null;
+  for (let step = startStep; step <= 5; step += 1) {
+    const { isValid, errors } = validateCustomerStep(step, formData);
+    if (!isValid && firstInvalidStep === null) {
+      firstInvalidStep = step;
+    }
+    Object.assign(allErrors, errors);
+  }
+  return {
+    isValid: Object.keys(allErrors).length === 0,
+    errors: allErrors,
+    firstInvalidStep,
+  };
+}
+
+export function buildCustomerEnquiryPayload(formData, idempotencyKey = '') {
+  return {
+    name: formData.name.trim(),
+    email: formData.email.trim().toLowerCase(),
+    city: formData.city.trim(),
+    pincode: formData.pincode.trim(),
+    productType: formData.productType || 'Personal Loan',
+    purpose: formData.purpose || 'Personal expenses',
+    employment: formData.employment,
+    company: formData.company.trim(),
+    workLocation: formData.workLocation.trim(),
+    experience: formData.experience || '1–2 years',
+    income: Number(formData.income),
+    emi: Number(formData.emi),
+    amount: Number(formData.amount),
+    hasActiveCreditCards: formData.hasActiveCreditCards || '',
+    existingLoanTypes: Array.isArray(formData.existingLoanTypes)
+      ? formData.existingLoanTypes
+      : [],
+    cibilConsent: Boolean(formData.cibilConsent),
+    pan: String(formData.pan || '').trim().toUpperCase(),
+    consent: Boolean(formData.consent),
+    ...(idempotencyKey ? { idempotencyKey } : {}),
+  };
+}

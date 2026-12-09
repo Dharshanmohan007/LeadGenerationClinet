@@ -131,3 +131,62 @@ export async function markAllDsaNotificationsRead() {
     throw toApiError(error, 'Unable to mark all notifications as read.');
   }
 }
+
+export async function listAdminDocumentRequests(enquiryId, source = '') {
+  try {
+    const response = await apiClient.get(
+      `/dsa/enquiries/${encodeURIComponent(enquiryId)}/document-requests`,
+      { params: source ? { source } : undefined }
+    );
+    return response.data?.data;
+  } catch (error) {
+    throw toApiError(error, 'Unable to load enquiry document requests.');
+  }
+}
+
+export async function createAdminDocumentRequest(enquiryId, payload, source = '') {
+  try {
+    const response = await apiClient.post(
+      `/dsa/enquiries/${encodeURIComponent(enquiryId)}/document-requests`,
+      payload,
+      { params: source ? { source } : undefined }
+    );
+    return response.data?.data;
+  } catch (error) {
+    throw toApiError(error, 'Unable to request document for this enquiry.');
+  }
+}
+
+export async function reviewAdminDocumentRequest(
+  enquiryId,
+  requestId,
+  payload,
+  source = ''
+) {
+  try {
+    const response = await apiClient.patch(
+      `/dsa/enquiries/${encodeURIComponent(enquiryId)}/document-requests/${encodeURIComponent(requestId)}/review`,
+      payload,
+      { params: source ? { source } : undefined }
+    );
+    return response.data?.data;
+  } catch (error) {
+    throw toApiError(error, 'Unable to save document review action.');
+  }
+}
+
+export async function getAdminDocumentDownloadUrl(
+  enquiryId,
+  documentId,
+  source = ''
+) {
+  try {
+    const response = await apiClient.get(
+      `/dsa/enquiries/${encodeURIComponent(enquiryId)}/documents/${encodeURIComponent(documentId)}/download-url`,
+      { params: source ? { source } : undefined }
+    );
+    return response.data?.data;
+  } catch (error) {
+    throw toApiError(error, 'Unable to prepare signed document link.');
+  }
+}

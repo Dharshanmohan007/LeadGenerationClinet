@@ -36,3 +36,19 @@ export function formatLoanAmountLabel(amount) {
 
   return `${formatINR(numericAmount)} (₹${formattedLakhs} ${unit})`;
 }
+
+/**
+ * Format an ISO timestamp into readable Indian date & time notation.
+ */
+export function formatDateTime(dateInput) {
+  if (!dateInput) return '—';
+  const date = new Date(dateInput);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}

@@ -5,6 +5,7 @@ import NotFound from '../components/common/NotFound';
 import PublicLayout from '../components/common/PublicLayout';
 import HomePage from '../pages/customer/HomePage';
 import { USER_ROLES } from '../constants/roles';
+import CustomerProtectedRoute from './CustomerProtectedRoute';
 import ProtectedRoute from './ProtectedRoute';
 import PublicOnlyRoute from './PublicOnlyRoute';
 import RoleBasedRoute from './RoleBasedRoute';
@@ -37,6 +38,15 @@ export function preloadAppRoutes() {
 const ApplyPage = lazyRoute(() => import('../pages/customer/ApplyPage'));
 const ApplicationSuccessPage = lazyRoute(
   () => import('../pages/customer/ApplicationSuccessPage')
+);
+const CustomerOtpLoginPage = lazyRoute(
+  () => import('../pages/customer/CustomerOtpLoginPage')
+);
+const CustomerPortalPage = lazyRoute(
+  () => import('../pages/customer/CustomerPortalPage')
+);
+const CustomerApplicationDetailPage = lazyRoute(
+  () => import('../pages/customer/CustomerApplicationDetailPage')
 );
 const PrivacyPolicyPage = lazyRoute(
   () => import('../pages/customer/PrivacyPolicyPage')
@@ -122,6 +132,14 @@ export default function AppRoutes() {
             path="/application-success"
             element={<ApplicationSuccessPage />}
           />
+          <Route path="/customer/login" element={<CustomerOtpLoginPage />} />
+          <Route element={<CustomerProtectedRoute />}>
+            <Route path="/customer/portal" element={<CustomerPortalPage />} />
+            <Route
+              path="/customer/applications/:id"
+              element={<CustomerApplicationDetailPage />}
+            />
+          </Route>
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/terms-and-conditions" element={<TermsPage />} />
           <Route path="/cookie-policy" element={<CookiePolicyPage />} />

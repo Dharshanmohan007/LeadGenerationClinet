@@ -8,7 +8,7 @@ export default function Footer() {
   const { openPreferences } = usePrivacyConsent();
 
   return (
-    <footer className="bg-lf-footer text-[#aebdcb]">
+    <footer className="bg-[#102B68] text-[#dce8ff]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
@@ -16,20 +16,20 @@ export default function Footer() {
             <Link
               to="/"
               aria-label="MUKTIVA — Freedom Begins With Financial Clarity"
-              className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lf-mint"
+              className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD12F]"
             >
-              <BrandLogo size="md" lazy />
+              <BrandLogo size="md" lazy surface="dark" />
             </Link>
-            <p className="mt-4 text-sm leading-relaxed text-[#aebdcb]">
+            <p className="mt-4 text-sm leading-relaxed text-[#c6d6f6]">
               Connecting personal loan seekers across India with relevant lending
-              and distribution partners through a simple, transparent enquiry
-              workflow.
+              and distribution partners through a simple, OTP-verified enquiry
+              and document workflow.
             </p>
           </div>
 
           {/* Customer Navigation */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-lf-mint">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#FFD12F]">
               Explore
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -40,10 +40,10 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/#about-us"
+                  to="/#solutions"
                   className="transition-colors hover:text-white"
                 >
-                  About Us
+                  Loan Solutions
                 </Link>
               </li>
               <li>
@@ -56,10 +56,10 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/#benefits"
+                  to="/#about-us"
                   className="transition-colors hover:text-white"
                 >
-                  Benefits
+                  About Us
                 </Link>
               </li>
               <li>
@@ -70,9 +70,17 @@ export default function Footer() {
               <li>
                 <Link
                   to="/apply"
-                  className="font-semibold text-lf-mint transition-colors hover:text-white"
+                  className="font-bold text-[#6fe094] transition-colors hover:text-white"
                 >
                   Apply Now
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/customer/login"
+                  className="font-semibold text-[#FFD12F] transition-colors hover:text-white"
+                >
+                  Customer Application Portal
                 </Link>
               </li>
             </ul>
@@ -80,7 +88,7 @@ export default function Footer() {
 
           {/* Legal & Portals */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-lf-mint">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#FFD12F]">
               Legal &amp; Portals
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -128,15 +136,15 @@ export default function Footer() {
                 <button
                   type="button"
                   onClick={openPreferences}
-                  className="cursor-pointer text-left text-[#aebdcb] transition-colors hover:text-white focus-visible:outline-none focus-visible:underline"
+                  className="cursor-pointer text-left text-[#dce8ff] transition-colors hover:text-white focus-visible:outline-none focus-visible:underline"
                 >
                   Privacy Preferences
                 </button>
               </li>
-              <li className="border-t border-white/10 pt-2">
+              <li className="border-t border-white/15 pt-2">
                 <Link
                   to="/dsa/login"
-                  className="text-[#aebdcb] transition-colors hover:text-white"
+                  className="text-[#c6d6f6] transition-colors hover:text-white"
                 >
                   DSA Partner Portal
                 </Link>
@@ -146,13 +154,13 @@ export default function Footer() {
 
           {/* Contact & Developer Attribution */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-lf-mint">
-              Contact &amp; Developer
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#FFD12F]">
+              Contact &amp; Support
             </h2>
-            <ul className="mt-4 space-y-3 text-sm text-[#aebdcb]">
+            <ul className="mt-4 space-y-3 text-sm text-[#dce8ff]">
               <li className="flex items-start gap-2.5">
                 <Mail
-                  className="mt-0.5 h-4 w-4 shrink-0 text-lf-mint"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#FFD12F]"
                   aria-hidden="true"
                 />
                 <span>
@@ -164,7 +172,7 @@ export default function Footer() {
                       href="https://mail.google.com/mail/?view=cm&fs=1&to=hunchmind.contact@gmail.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#aebdcb] transition-colors hover:text-lf-mint hover:underline"
+                      className="inline-flex items-center gap-1 text-[#dce8ff] transition-colors hover:text-[#FFD12F] hover:underline"
                     >
                       <span>hunchmind.contact@gmail.com</span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -175,7 +183,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock
-                  className="mt-0.5 h-4 w-4 shrink-0 text-lf-mint"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#FFD12F]"
                   aria-hidden="true"
                 />
                 <span>
@@ -187,7 +195,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2.5">
                 <Building2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-lf-mint"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#FFD12F]"
                   aria-hidden="true"
                 />
                 <span>
@@ -202,26 +210,27 @@ export default function Footer() {
         </div>
 
         {/* Mandatory Platform Disclaimer */}
-        <div className="mt-10 rounded-2xl border border-white/10 bg-lf-navy/80 p-4 sm:p-5">
+        <div className="mt-10 rounded-2xl border border-white/15 bg-[#0d2458] p-4 sm:p-5">
           <div className="flex items-start gap-3">
             <ShieldCheck
-              className="mt-0.5 h-5 w-5 shrink-0 text-lf-mint"
+              className="mt-0.5 h-5 w-5 shrink-0 text-[#6fe094]"
               aria-hidden="true"
             />
-            <p className="text-xs leading-relaxed text-[#cfdae5] sm:text-sm">
+            <p className="text-xs leading-relaxed text-[#dce8ff] sm:text-sm">
               <strong className="font-semibold text-white">
                 Important Disclaimer:{' '}
               </strong>
-              MUKTIVA is an enquiry and referral platform, not a bank or lending
-              institution. Loan eligibility, verification, interest rates and
-              final loan approval are determined independently by the relevant
-              lending partner.
+              MUKTIVA is an enquiry and referral platform, not a bank, NBFC, or
+              direct lending institution. Submitting an enquiry does not
+              guarantee loan eligibility or approval. Final terms, interest
+              rates, credit evaluation, and loan decisions rest solely with the
+              relevant lending partner.
             </p>
           </div>
         </div>
 
         {/* Copyright & Developer Credit Bar */}
-        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#aebdcb] sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/15 pt-6 text-xs text-[#c6d6f6] sm:flex-row sm:items-center">
           <p>&copy; {currentYear} MUKTIVA. All rights reserved.</p>
           <p>
             Designed &amp; Developed by{' '}

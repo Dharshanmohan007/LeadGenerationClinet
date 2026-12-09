@@ -17,8 +17,8 @@ export default function HomePage() {
       <FAQSection />
       <FinalCTA />
 
-      {/* Mobile Sticky CTA Bar matching prototype mobile UX */}
-      <div className="no-print sticky bottom-0 z-30 border-t border-lf-line bg-white/95 px-4 py-2.5 backdrop-blur-md md:hidden">
+      {/* Mobile Sticky CTA Bar matching MUKTIVA mobile experience */}
+      <div className="no-print sticky bottom-0 z-30 border-t border-[#E5EDF7] bg-white/95 px-4 py-2.5 backdrop-blur-md md:hidden">
         <Button to="/apply" fullWidth size="md">
           Start personal loan enquiry
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

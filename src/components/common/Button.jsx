@@ -3,21 +3,25 @@ import { Link } from 'react-router-dom';
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-lf-green text-white shadow-[0_8px_18px_rgba(21,155,119,0.22)] hover:brightness-95 active:brightness-90 disabled:opacity-60',
+    'bg-[#17852E] text-white shadow-[0_8px_18px_rgba(32,168,58,0.22)] hover:bg-[#136B24] active:brightness-95 disabled:opacity-60',
+  blue:
+    'bg-[#1558D6] text-white shadow-[0_8px_18px_rgba(21,88,214,0.22)] hover:bg-[#102B68] disabled:opacity-60',
   secondary:
-    'bg-lf-navy text-white shadow-sm hover:bg-lf-navy-2 active:bg-lf-footer disabled:opacity-60',
+    'bg-[#102B68] text-white shadow-sm hover:bg-[#1558D6] disabled:opacity-60',
+  yellow:
+    'bg-[#FFD12F] text-[#102B68] shadow-sm hover:brightness-95 disabled:opacity-60',
   outline:
-    'border border-lf-line bg-white text-lf-navy shadow-2xs hover:bg-lf-bg hover:border-[#cfd8e3] disabled:text-lf-muted',
+    'border border-[#cbdcf7] bg-white text-[#102B68] shadow-2xs hover:bg-[#EDF6FF] hover:border-[#9ebcf0] disabled:text-lf-muted',
   ghost:
-    'bg-transparent text-lf-navy hover:bg-lf-bg disabled:text-lf-muted',
+    'bg-transparent text-[#102B68] hover:bg-[#EDF6FF] disabled:text-lf-muted',
   danger:
     'bg-[#b42318] text-white shadow-sm hover:brightness-95 disabled:opacity-60',
 };
 
 const SIZE_CLASSES = {
-  sm: 'px-3.5 py-2 text-sm rounded-[9px]',
-  md: 'px-5 py-2.5 text-sm font-bold rounded-[10px]',
-  lg: 'px-6 py-3.5 text-base font-bold rounded-[10px]',
+  sm: 'px-4 py-2 text-sm rounded-full',
+  md: 'px-5 py-2.5 text-sm font-bold rounded-full',
+  lg: 'px-6 py-3.5 text-base font-bold rounded-full',
 };
 
 export default function Button({
@@ -33,7 +37,7 @@ export default function Button({
   ...rest
 }) {
   const baseClasses =
-    'inline-flex items-center justify-center gap-2 font-bold transition-all duration-150 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lf-green focus-visible:ring-offset-2';
+    'inline-flex items-center justify-center gap-2 font-bold transition-all duration-150 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1558D6] focus-visible:ring-offset-2';
 
   const composedClasses = [
     baseClasses,

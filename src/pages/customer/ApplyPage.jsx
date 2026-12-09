@@ -1,36 +1,48 @@
-import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
+  FileCheck2,
+  Save,
   ShieldCheck,
 } from 'lucide-react';
 import Button from '../../components/common/Button';
 import EnquiryStepper from '../../components/enquiry/EnquiryStepper';
-import PersonalDetails from '../../components/enquiry/PersonalDetails';
-import FinancialDetails from '../../components/enquiry/FinancialDetails';
-import ReviewAndConsent from '../../components/enquiry/ReviewAndConsent';
+import Step1OtpVerification from '../../components/enquiry/Step1OtpVerification';
+import Step2PersonalDetails from '../../components/enquiry/Step2PersonalDetails';
+import Step3FinancialDetails from '../../components/enquiry/Step3FinancialDetails';
+import Step4CibilConsentPan from '../../components/enquiry/Step4CibilConsentPan';
+import Step5ReviewSubmit from '../../components/enquiry/Step5ReviewSubmit';
+import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import {
   trackEnquiryStart,
   trackEnquirySubmit,
 } from '../../services/analytics';
+import {
+  getCustomerDraft,
+  saveCustomerDraft,
+  submitVerifiedCustomerApplication,
+} from '../../services/customerService';
 import { submitEnquiry } from '../../services/enquiryService';
 import { trackMetaLead } from '../../services/metaPixel';
 import {
+  buildCustomerEnquiryPayload,
   buildEnquiryPayload,
-  INITIAL_ENQUIRY_DATA,
-  STEP_FIELD_MAP,
+  CUSTOMER_APPLICATION_STEPS,
+  INITIAL_CUSTOMER_APPLICATION,
+  PRODUCT_TYPE_OPTIONS,
+  validateCompleteCustomerApplication,
   validateCompleteEnquiry,
-  validateEnquiryField,
-  validateStepFields,
+  validateCustomerField,
+  validateCustomerStep,
 } from '../../utils/enquiryValidation';
 
 /**
- * Validates and submits a completed loan enquiry, triggers GA4 and consent-gated
- * Meta Lead events only after the backend returns a valid official reference ID,
- * and navigates to the confirmation screen.
+ * Legacy-compatible export preserved for unit tests covering consent & GA4/Meta Lead tracking.
  */
 export async function submitAndTrackEnquiry({
   formData,
@@ -81,24 +93,150 @@ export async function submitAndTrackEnquiry({
   };
 }
 
+/**
+ * Validates and submits a completed 5-step OTP-verified customer application
+ * to POST /api/customer/enquiries and navigates only after backend confirmation.
+ */
+export async function submitVerifiedCustomerEnquiry({
+  formData,
+  idempotencyKey = '',
+  submitFn = submitVerifiedCustomerApplication,
+  trackGaSubmitFn = trackEnquirySubmit,
+  trackMetaLeadFn = trackMetaLead,
+  navigateFn,
+}) {
+  const validationResult = validateCompleteCustomerApplication(formData, 2);
+  if (!validationResult.isValid) {
+    return { submitted: false, validationResult };
+  }
+
+  const payload = buildCustomerEnquiryPayload(formData, idempotencyKey);
+  const confirmation = await submitFn(payload);
+
+  const officialReferenceId =
+    typeof confirmation?.referenceId === 'string'
+      ? confirmation.referenceId.trim()
+      : '';
+
+  if (!officialReferenceId) {
+    throw new Error(
+      'Your request reached the server, but no official enquiry reference ID was returned. Please verify in your Customer Portal before resubmitting.'
+    );
+  }
+
+  trackGaSubmitFn({ formType: 'personal_loan_enquiry' });
+  trackMetaLeadFn({ hasReferenceId: true });
+
+  navigateFn?.('/application-success', {
+    replace: true,
+    state: {
+      submissionConfirmed: true,
+      referenceId: officialReferenceId,
+      cibilStatus: confirmation?.cibilStatus || 'CIBIL_INTEGRATION_NOT_CONFIGURED',
+      panMasked: confirmation?.panMasked || '',
+      applicantName: payload.name,
+      message: confirmation?.message,
+    },
+  });
+
+  return {
+    submitted: true,
+    referenceId: officialReferenceId,
+    cibilStatus: confirmation?.cibilStatus,
+    message: confirmation?.message,
+  };
+}
+
 export default function ApplyPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { customer, isAuthenticated } = useCustomerAuth();
 
-  const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState(INITIAL_ENQUIRY_DATA);
+  const requestedProduct = searchParams.get('product');
+  const validRequestedProduct = PRODUCT_TYPE_OPTIONS.includes(requestedProduct)
+    ? requestedProduct
+    : 'Personal Loan';
+
+  const [currentStep, setCurrentStep] = useState(() =>
+    isAuthenticated && customer?.mobileVerified ? 2 : 1
+  );
+  const [formData, setFormData] = useState(() => ({
+    ...INITIAL_CUSTOMER_APPLICATION,
+    productType: validRequestedProduct,
+    mobile: customer?.mobile || '',
+    name: customer?.name || '',
+    email: customer?.email || '',
+    city: customer?.city || '',
+    pincode: customer?.pincode || '',
+  }));
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  const [draftNotice, setDraftNotice] = useState('');
   const [apiError, setApiError] = useState('');
 
-  // Ref guard prevents duplicate API calls if the submit button is clicked rapidly.
   const submitInFlightRef = useRef(false);
-  // Ref ensures Lead conversion fires at most once per confirmed form session.
   const hasTrackedLeadRef = useRef(false);
-  // Ref mirrors latest form values synchronously so immediate blur after change never reads stale state.
-  const latestFormDataRef = useRef(INITIAL_ENQUIRY_DATA);
-  // Ref ensures enquiry_form_start / application_start fires once per form session.
   const hasTrackedFormStartRef = useRef(false);
+  const latestFormDataRef = useRef(formData);
+  const idempotencyKeyRef = useRef(
+    `mkt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
+  );
+
+  // Synchronize authenticated profile & restore non-sensitive draft when session is verified
+  useEffect(() => {
+    let active = true;
+    if (!isAuthenticated || !customer?.mobileVerified) {
+      return undefined;
+    }
+
+    setCurrentStep((prev) => (prev === 1 ? 2 : prev));
+    getCustomerDraft()
+      .then((draft) => {
+        if (!active) return;
+        const d = draft?.draftData || {};
+        const restored = {
+          ...latestFormDataRef.current,
+          mobile: customer.mobile || latestFormDataRef.current.mobile,
+          name: d.name || customer.name || latestFormDataRef.current.name,
+          email: d.email || customer.email || latestFormDataRef.current.email,
+          city: d.city || customer.city || latestFormDataRef.current.city,
+          pincode: d.pincode || customer.pincode || latestFormDataRef.current.pincode,
+          productType: PRODUCT_TYPE_OPTIONS.includes(d.productType)
+            ? d.productType
+            : latestFormDataRef.current.productType,
+          purpose: d.purpose || latestFormDataRef.current.purpose,
+          employment: d.employment || latestFormDataRef.current.employment,
+          company: d.company || latestFormDataRef.current.company,
+          workLocation: d.workLocation || latestFormDataRef.current.workLocation,
+          experience: d.experience || latestFormDataRef.current.experience,
+          income:
+            d.income !== undefined ? String(d.income) : latestFormDataRef.current.income,
+          emi: d.emi !== undefined ? String(d.emi) : latestFormDataRef.current.emi,
+          amount:
+            d.amount !== undefined ? String(d.amount) : latestFormDataRef.current.amount,
+          hasActiveCreditCards:
+            d.hasActiveCreditCards ?? latestFormDataRef.current.hasActiveCreditCards,
+          existingLoanTypes: Array.isArray(d.existingLoanTypes)
+            ? d.existingLoanTypes
+            : latestFormDataRef.current.existingLoanTypes,
+        };
+        latestFormDataRef.current = restored;
+        setFormData(restored);
+        if (Object.keys(d).length > 0) {
+          setDraftNotice('Restored your saved draft progress cleanly (PAN & OTP stay excluded).');
+          if (draft?.currentStep >= 2 && draft?.currentStep <= 4) {
+            setCurrentStep(draft.currentStep);
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, customer]);
 
   function handleFieldChange(fieldName, value) {
     if (!hasTrackedFormStartRef.current) {
@@ -116,20 +254,14 @@ export default function ApplyPage() {
       [fieldName]: value,
     }));
 
-    if (apiError) {
-      setApiError('');
-    }
+    if (apiError) setApiError('');
 
-    // Re-validate field live once it has been touched or flagged with an error.
     if (touched[fieldName] || errors[fieldName]) {
-      const fieldError = validateEnquiryField(fieldName, value);
+      const fieldError = validateCustomerField(fieldName, value);
       setErrors((prev) => {
         const next = { ...prev };
-        if (fieldError) {
-          next[fieldName] = fieldError;
-        } else {
-          delete next[fieldName];
-        }
+        if (fieldError) next[fieldName] = fieldError;
+        else delete next[fieldName];
         return next;
       });
     }
@@ -137,69 +269,69 @@ export default function ApplyPage() {
 
   function handleFieldBlur(fieldName) {
     setTouched((prev) => ({ ...prev, [fieldName]: true }));
-    const fieldError = validateEnquiryField(
+    const fieldError = validateCustomerField(
       fieldName,
       latestFormDataRef.current[fieldName]
     );
     setErrors((prev) => {
       const next = { ...prev };
-      if (fieldError) {
-        next[fieldName] = fieldError;
-      } else {
-        delete next[fieldName];
-      }
+      if (fieldError) next[fieldName] = fieldError;
+      else delete next[fieldName];
       return next;
     });
   }
 
-  function markStepFieldsTouched(stepNumber) {
-    const fields = STEP_FIELD_MAP[stepNumber] || [];
-    setTouched((prev) => {
-      const next = { ...prev };
-      fields.forEach((field) => {
-        next[field] = true;
-      });
-      return next;
-    });
-  }
-
-  function scrollToFormTop() {
+  function scrollToTop() {
     if (typeof window === 'undefined') return;
     const prefersReduced =
       window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   }
 
-  function handleNextStep() {
-    setApiError('');
-    markStepFieldsTouched(currentStep);
+  async function persistNonSensitiveDraft(nextStepNumber) {
+    if (!isAuthenticated || nextStepNumber < 2) return;
+    setIsSavingDraft(true);
+    try {
+      await saveCustomerDraft({
+        currentStep: Math.min(Math.max(nextStepNumber, 2), 5),
+        draftData: latestFormDataRef.current,
+      });
+    } catch {
+      // Non-blocking draft persistence failure never blocks the wizard flow
+    } finally {
+      setIsSavingDraft(false);
+    }
+  }
 
-    const { isValid, errors: stepErrors } = validateStepFields(
+  async function handleNextStep() {
+    setApiError('');
+    const { isValid, errors: stepErrors } = validateCustomerStep(
       currentStep,
       formData
     );
-
     if (!isValid) {
       setErrors((prev) => ({ ...prev, ...stepErrors }));
       return;
     }
 
-    setCurrentStep((prev) => Math.min(prev + 1, 3));
-    scrollToFormTop();
+    const nextStep = Math.min(currentStep + 1, 5);
+    await persistNonSensitiveDraft(nextStep);
+    setCurrentStep(nextStep);
+    scrollToTop();
   }
 
   function handlePreviousStep() {
     if (isSubmitting) return;
     setApiError('');
     setCurrentStep((prev) => Math.max(prev - 1, 1));
-    scrollToFormTop();
+    scrollToTop();
   }
 
   function handleEditStep(targetStep) {
-    if (isSubmitting) return;
+    if (isSubmitting || targetStep > currentStep) return;
     setApiError('');
     setCurrentStep(targetStep);
-    scrollToFormTop();
+    scrollToTop();
   }
 
   async function handleSubmit(event) {
@@ -208,20 +340,19 @@ export default function ApplyPage() {
       return;
     }
 
-    setApiError('');
-    [1, 2, 3].forEach(markStepFieldsTouched);
+    if (!isAuthenticated || !customer?.mobileVerified) {
+      setApiError('Please complete OTP mobile verification cleanly first.');
+      setCurrentStep(1);
+      return;
+    }
 
-    const {
-      isValid,
-      errors: allErrors,
-      firstInvalidStep,
-    } = validateCompleteEnquiry(formData);
+    setApiError('');
+    const { isValid, errors: allErrors, firstInvalidStep } =
+      validateCompleteCustomerApplication(formData, 2);
 
     if (!isValid) {
       setErrors(allErrors);
-      if (firstInvalidStep && firstInvalidStep !== currentStep) {
-        setCurrentStep(firstInvalidStep);
-      }
+      if (firstInvalidStep) setCurrentStep(firstInvalidStep);
       return;
     }
 
@@ -229,8 +360,9 @@ export default function ApplyPage() {
     setIsSubmitting(true);
 
     try {
-      await submitAndTrackEnquiry({
+      await submitVerifiedCustomerEnquiry({
         formData,
+        idempotencyKey: idempotencyKeyRef.current,
         trackMetaLeadFn: (params) => {
           if (hasTrackedLeadRef.current) return false;
           hasTrackedLeadRef.current = true;
@@ -241,7 +373,7 @@ export default function ApplyPage() {
     } catch (error) {
       setApiError(
         error?.message ||
-          'We could not submit your enquiry right now. Please try again.'
+          'We could not submit your application right now. Please try again.'
       );
     } finally {
       submitInFlightRef.current = false;
@@ -250,43 +382,155 @@ export default function ApplyPage() {
   }
 
   return (
-    <div className="bg-lf-bg py-10 sm:py-14">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+    <div className="bg-[#F5F8FD] py-8 sm:py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Page Header */}
-        <div className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-lf-green-border bg-lf-green-soft px-3.5 py-1 text-xs font-bold text-lf-green-dark">
-            <ShieldCheck className="h-4 w-4 text-lf-green-dark" aria-hidden="true" />
-            Free &amp; Voluntary Personal Loan Enquiry
+        <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#C9DCFF] bg-white px-4 py-1.5 text-xs font-extrabold text-[#102B68] shadow-[0_4px_12px_rgba(25,63,125,0.04)]">
+              <ShieldCheck className="h-4 w-4 text-[#1558D6]" aria-hidden="true" />
+              Verified Customer Application Journey
+            </div>
+            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#102B68] sm:text-3xl">
+              Personal Loan Application Enquiry
+            </h1>
+            <p className="mt-1 text-sm text-[#52627E] sm:text-base">
+              Mobile OTP &middot; Personal &amp; Financial Details &middot; CIBIL
+              Notice &middot; Review &amp; Reference ID
+            </p>
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-lf-navy sm:text-3xl">
-            Personal Loan Enquiry
-          </h1>
-          <p className="mt-2 text-sm text-lf-muted sm:text-base">
-            Your details &middot; Loan requirement &middot; Review &amp; consent
-          </p>
+          <Link
+            to={isAuthenticated ? '/customer/portal' : '/customer/login'}
+            className="inline-flex items-center gap-2 self-start rounded-full border border-[#cbdcf7] bg-white px-4 py-2 text-xs font-extrabold text-[#102B68] shadow-2xs hover:bg-[#EDF6FF]"
+          >
+            <FileCheck2 className="h-4 w-4 text-[#1558D6]" aria-hidden="true" />
+            {isAuthenticated ? 'My Applications Portal' : 'Track Existing Enquiry'}
+          </Link>
         </div>
 
-        {/* Stepper & Progress Indicator */}
-        <EnquiryStepper currentStep={currentStep} />
+        {/* Reference 2-Column Workspace Layout (.workspace: 260px sidebar + main panel) */}
+        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+          {/* Desktop Application Navigation Sidebar matching .side */}
+          <aside className="sticky top-24 hidden rounded-[18px] border border-[#E7EDF6] bg-white p-4 shadow-[0_8px_24px_rgba(25,63,125,0.045)] lg:block">
+            <p className="px-2 text-xs font-extrabold uppercase tracking-wider text-[#52627E]">
+              My Application
+            </p>
+            <p className="mt-1 px-2 text-xs font-bold text-[#1558D6]">
+              {formData.productType}
+            </p>
 
-        {/* Form Card */}
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="rounded-[18px] border border-lf-line bg-white p-6 shadow-[0_18px_55px_rgba(16,37,65,0.09)] sm:p-8"
-        >
+            <nav aria-label="Application steps" className="mt-3 space-y-1.5">
+              {CUSTOMER_APPLICATION_STEPS.map((step) => {
+                const isCompleted = currentStep > step.number;
+                const isCurrent = currentStep === step.number;
+                const canJumpBack = step.number < currentStep && !isSubmitting;
+
+                return (
+                  <button
+                    key={step.number}
+                    type="button"
+                    disabled={!canJumpBack}
+                    onClick={() => canJumpBack && handleEditStep(step.number)}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-colors ${
+                      isCurrent
+                        ? 'border-l-[3px] border-[#1558D6] bg-[#EDF4FF] font-extrabold text-[#1558D6]'
+                        : isCompleted
+                          ? 'cursor-pointer bg-[#F7FAFF] text-[#102B68] hover:bg-[#EDF6FF]'
+                          : 'cursor-default text-[#52627E] opacity-75'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                        isCompleted
+                          ? 'bg-[#17852E] text-white'
+                          : isCurrent
+                            ? 'bg-[#1558D6] text-white'
+                            : 'bg-[#EDF5FF] text-[#52627E]'
+                      }`}
+                    >
+                      {isCompleted ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        step.number
+                      )}
+                    </span>
+                    <span className="truncate">{step.title}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="mt-4 border-t border-[#E7EDF6] pt-3">
+              <Link
+                to={isAuthenticated ? '/customer/portal' : '/customer/login'}
+                className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-[#102B68] hover:bg-[#EDF6FF]"
+              >
+                <FileCheck2 className="h-4 w-4 text-[#1558D6]" aria-hidden="true" />
+                Customer Portal
+              </Link>
+            </div>
+          </aside>
+
+          {/* Main Wizard Column */}
+          <div className="min-w-0">
+            {/* 5-Step Progress Indicator */}
+            <EnquiryStepper
+              currentStep={currentStep}
+              steps={CUSTOMER_APPLICATION_STEPS}
+              showDesktopPills={false}
+            />
+
+            {draftNotice && currentStep >= 2 && (
+              <div
+                role="status"
+                className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-[#C9DCFF] bg-[#EDF6FF] px-4 py-3 text-xs font-bold text-[#102B68]"
+              >
+                <span className="flex items-center gap-2">
+                  <Save className="h-4 w-4 text-[#1558D6]" aria-hidden="true" />
+                  {draftNotice}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDraftNotice('')}
+                  className="cursor-pointer text-[#1558D6] hover:underline"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
+            {/* Wizard Surface (.contentbox) */}
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="rounded-[20px] border border-[#E7EDF6] bg-white p-6 shadow-[0_12px_32px_rgba(25,63,125,0.06)] sm:p-8"
+            >
           {currentStep === 1 && (
-            <PersonalDetails
-              formData={formData}
-              errors={errors}
-              onFieldChange={handleFieldChange}
-              onFieldBlur={handleFieldBlur}
+            <Step1OtpVerification
+              initialMobile={formData.mobile}
+              purpose="enquiry_verification"
+              heading="Step 1: Verify Your 10-Digit Mobile Number"
+              subheading="We verify Indian mobile ownership by OTP before saving drafts or creating an enquiry."
+              onVerified={(verifiedCustomer) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  mobile: verifiedCustomer?.mobile || prev.mobile,
+                }));
+                setCurrentStep(2);
+                scrollToTop();
+              }}
+              onSkipNext={() => {
+                setCurrentStep(2);
+                scrollToTop();
+              }}
             />
           )}
 
           {currentStep === 2 && (
-            <FinancialDetails
+            <Step2PersonalDetails
               formData={formData}
+              verifiedMobile={customer?.mobile || formData.mobile}
               errors={errors}
               onFieldChange={handleFieldChange}
               onFieldBlur={handleFieldBlur}
@@ -294,8 +538,27 @@ export default function ApplyPage() {
           )}
 
           {currentStep === 3 && (
-            <ReviewAndConsent
+            <Step3FinancialDetails
               formData={formData}
+              errors={errors}
+              onFieldChange={handleFieldChange}
+              onFieldBlur={handleFieldBlur}
+            />
+          )}
+
+          {currentStep === 4 && (
+            <Step4CibilConsentPan
+              formData={formData}
+              errors={errors}
+              onFieldChange={handleFieldChange}
+              onFieldBlur={handleFieldBlur}
+            />
+          )}
+
+          {currentStep === 5 && (
+            <Step5ReviewSubmit
+              formData={formData}
+              verifiedMobile={customer?.mobile || formData.mobile}
               errors={errors}
               onFieldChange={handleFieldChange}
               onFieldBlur={handleFieldBlur}
@@ -303,11 +566,11 @@ export default function ApplyPage() {
             />
           )}
 
-          {/* API Submission Error Alert */}
+          {/* API Submission Error */}
           {apiError && (
             <div
               role="alert"
-              className="mt-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-[#b42318]"
+              className="mt-6 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-[#b42318]"
             >
               <AlertCircle
                 className="mt-0.5 h-5 w-5 shrink-0 text-[#b42318]"
@@ -320,53 +583,63 @@ export default function ApplyPage() {
             </div>
           )}
 
-          {/* Navigation Controls */}
-          <div className="mt-8 flex flex-col-reverse gap-3 border-t border-lf-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              {currentStep > 1 && (
+          {/* Navigation Controls for Steps 2–5 (Step 1 handles OTP dispatch/verify inside Step1) */}
+          {currentStep >= 2 && (
+            <div className="mt-8 flex flex-col-reverse gap-3 border-t border-[#E5EDF7] pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   onClick={handlePreviousStep}
                   disabled={isSubmitting}
                   className="w-full sm:w-auto"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  Previous
+                  Back
                 </Button>
-              )}
-            </div>
+                {isSavingDraft && (
+                  <span className="text-xs font-medium text-[#52627E]">
+                    Saving progress...
+                  </span>
+                )}
+              </div>
 
-            <div>
-              {currentStep < 3 ? (
-                <Button
-                  type="button"
-                  onClick={handleNextStep}
-                  className="w-full sm:w-auto"
-                >
-                  Next
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Button>
-              ) : (
-                <Button
-                  type="submit"
-                  isLoading={isSubmitting}
-                  disabled={isSubmitting}
-                  className="w-full sm:w-auto"
-                >
-                  {isSubmitting ? (
-                    'Submitting Enquiry...'
-                  ) : (
-                    <>
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      Submit Enquiry
-                    </>
-                  )}
-                </Button>
-              )}
+              <div>
+                {currentStep < 5 ? (
+                  <Button
+                    type="button"
+                    variant="blue"
+                    size="lg"
+                    onClick={handleNextStep}
+                    className="w-full sm:w-auto"
+                  >
+                    Save &amp; Continue
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                ) : (
+                  <Button
+                    type="submit"
+                    size="lg"
+                    isLoading={isSubmitting}
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto"
+                  >
+                    {isSubmitting ? (
+                      'Submitting Application...'
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        Submit Enquiry
+                      </>
+                    )}
+                  </Button>
+                )}
+              </div>
             </div>
+          )}
+            </form>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   );

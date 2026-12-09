@@ -186,6 +186,20 @@ export const ROUTE_METADATA = {
     robots: 'noindex, nofollow',
     indexable: false,
   },
+  '/customer/login': {
+    title: 'Customer Portal Sign In | MUKTIVA',
+    description: 'Verify your mobile number via OTP to track your MUKTIVA loan enquiry and Document Centre.',
+    canonicalPath: '/customer/login',
+    robots: 'noindex, nofollow',
+    indexable: false,
+  },
+  '/customer/portal': {
+    title: 'My Loan Applications | MUKTIVA',
+    description: 'View your submitted MUKTIVA loan enquiries, status updates, and notifications.',
+    canonicalPath: '/customer/portal',
+    robots: 'noindex, nofollow',
+    indexable: false,
+  },
 };
 
 export const NOT_FOUND_METADATA = {
@@ -227,6 +241,16 @@ export function getRouteMetadata(pathname = '/') {
     return {
       title: 'Enquiry Details | MUKTIVA',
       description: 'MUKTIVA DSA enquiry details view.',
+      canonicalPath: null,
+      canonicalUrl: null,
+      robots: 'noindex, nofollow',
+      indexable: false,
+    };
+  }
+  if (normalized.startsWith('/customer/applications/')) {
+    return {
+      title: 'Application Tracking & Document Centre | MUKTIVA',
+      description: 'Track your MUKTIVA loan enquiry timeline and manage requested documents.',
       canonicalPath: null,
       canonicalUrl: null,
       robots: 'noindex, nofollow',

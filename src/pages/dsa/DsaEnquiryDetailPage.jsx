@@ -14,6 +14,7 @@ import {
   MessageSquarePlus,
 } from 'lucide-react';
 import Button from '../../components/common/Button';
+import DocumentReviewPanel from '../../components/dsa/enquiries/DocumentReviewPanel';
 import EnquiryEditModal from '../../components/dsa/enquiries/EnquiryEditModal';
 import {
   EnquirySourceBadge,
@@ -291,9 +292,14 @@ export default function DsaEnquiryDetailPage() {
                   {[
                     ['Customer Name', enquiry.name],
                     ['Mobile Number', enquiry.mobile],
+                    ...(enquiry.email ? [['Email', enquiry.email]] : []),
                     ['City', enquiry.city || '—'],
+                    ...(enquiry.pincode ? [['PIN Code', enquiry.pincode]] : []),
                     ['Employment Type', enquiry.employment || '—'],
                     ['Company / Business', enquiry.company || '—'],
+                    ...(enquiry.workLocation
+                      ? [['Work Location', enquiry.workLocation]]
+                      : []),
                   ].map(([label, val]) => (
                     <div
                       key={label}
@@ -312,11 +318,20 @@ export default function DsaEnquiryDetailPage() {
                 </h3>
                 <dl className="mt-4 divide-y divide-lf-line text-sm">
                   {[
+                    ...(enquiry.productType
+                      ? [['Loan Product', enquiry.productType]]
+                      : []),
                     ['Loan Amount', formatINR(enquiry.amount)],
                     ['Monthly Income', formatINR(enquiry.income)],
                     ['Existing EMI', formatINR(enquiry.emi)],
                     ['Loan Purpose', enquiry.purpose || '—'],
                     ['Work Experience', enquiry.experience || '—'],
+                    ...(enquiry.panMasked
+                      ? [['Masked PAN', enquiry.panMasked]]
+                      : []),
+                    ...(enquiry.cibilStatus
+                      ? [['CIBIL Status', enquiry.cibilStatus]]
+                      : []),
                     ...(enquiry.cibilScore
                       ? [['CIBIL Score', enquiry.cibilScore]]
                       : []),
@@ -340,6 +355,16 @@ export default function DsaEnquiryDetailPage() {
                 </dl>
               </section>
             </div>
+
+            {/* Post-Review Document Requests & Review Workflow */}
+            <DocumentReviewPanel
+              enquiryId={enquiry._id || enquiry.referenceId}
+              enquirySource={enquiry.source}
+              onStatusUpdated={(nextStatus) => {
+                setEnquiry((prev) => (prev ? { ...prev, status: nextStatus } : prev));
+                setStatusDraft(nextStatus);
+              }}
+            />
 
             {/* Update Status + Add Follow-up Note & Activity Log */}
             <div className="grid gap-6 lg:grid-cols-12">

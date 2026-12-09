@@ -10,7 +10,7 @@ export default function FAQSection() {
     {
       question: 'How does the MUKTIVA personal loan enquiry process work?',
       answer:
-        'You complete a simple three-step enquiry form covering your personal details, financial requirements (such as monthly income, employment details, existing EMI, and desired loan amount between ₹1 lakh and ₹20 lakh), and review/consent confirmation. Once submitted and saved by our server, you receive an official reference ID.',
+        'You verify your mobile number via OTP, complete three clear information steps (personal details, financial details, and credit bureau consent/PAN notice), review every field, and submit voluntarily. Once saved by our server, you receive an official reference ID immediately.',
     },
     {
       question: 'Does submitting an enquiry guarantee loan approval?',
@@ -26,18 +26,18 @@ export default function FAQSection() {
       question:
         'Can I submit an enquiry if I need CIBIL score guidance or had a previous bank rejection?',
       answer:
-        'Yes. Salaried and self-employed applicants exploring personal loan options after a bank rejection or seeking guidance around CIBIL readiness can share their requirements through MUKTIVA. Our team or relevant partner can explain potential next steps, though final lending decisions remain strictly with the lender.',
+        'Yes. Salaried and self-employed applicants exploring personal loan options after a bank rejection or seeking guidance around CIBIL readiness can share their requirements through MUKTIVA. Live credit bureau checks happen only when an authorised bureau API integration is active and separate bureau consent is granted.',
+    },
+    {
+      question: 'When and why do I upload documents in the Document Centre?',
+      answer:
+        'You do not upload identity or income documents automatically during submission. If our review team determines your enquiry is suitable for further assessment, they request only the specific documents required, unlocking secure private upload inside your Customer Portal.',
     },
     {
       question: 'Who may contact me after I submit an enquiry?',
       answer: partnerNotice.isConfigured
-        ? `Our MUKTIVA team or our authorized lending/distribution partner (${partnerNotice.partnerName}) may contact you on the mobile number you provide to discuss your enquiry and explain potential next steps, as described in our Privacy Policy.`
-        : 'Our MUKTIVA team or the relevant authorized lending/distribution partner described in our Privacy Policy may contact you on the mobile number you provide to discuss your enquiry and explain potential next steps.',
-    },
-    {
-      question: 'Do I need to upload PAN, Aadhaar, or bank details right now?',
-      answer:
-        'No. MUKTIVA does not collect PAN, Aadhaar, bank account credentials, OTPs, or identity documents in this initial enquiry form.',
+        ? `Our MUKTIVA team or our authorized lending/distribution partner (${partnerNotice.partnerName}) may contact you on the verified mobile number you provide to discuss your enquiry and explain potential next steps, as described in our Privacy Policy.`
+        : 'Our MUKTIVA team or the relevant authorized lending/distribution partner described in our Privacy Policy may contact you on the verified mobile number you provide to discuss your enquiry and explain potential next steps.',
     },
   ];
 
@@ -48,19 +48,19 @@ export default function FAQSection() {
   return (
     <section
       id="faq"
-      className="border-t border-lf-line bg-white py-16 sm:py-20"
+      className="border-t border-[#E5EDF7] bg-white py-16 sm:py-20"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-lf-green-dark sm:text-sm">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#1558D6] sm:text-sm">
             Frequently Asked Questions
           </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-lf-navy sm:text-4xl">
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#102B68] sm:text-4xl">
             Important Things to Know Before Submitting
           </h2>
-          <p className="mt-3 text-base text-lf-muted">
-            Clear answers on how personal loan enquiries are handled, privacy
-            consent, and what to expect next.
+          <p className="mt-3 text-base text-[#52627E]">
+            Clear answers on OTP verification, consent separation, post-review
+            document uploads, and what happens next.
           </p>
         </div>
 
@@ -73,7 +73,7 @@ export default function FAQSection() {
             return (
               <div
                 key={faq.question}
-                className="overflow-hidden rounded-[15px] border border-lf-line bg-lf-bg/50 transition-colors"
+                className="overflow-hidden rounded-2xl border border-[#E5EDF7] bg-[#F7FAFF] transition-colors"
               >
                 <h3>
                   <button
@@ -82,12 +82,12 @@ export default function FAQSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(index)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-base font-bold text-lf-navy hover:bg-white sm:px-6 sm:py-5"
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-base font-extrabold text-[#102B68] hover:bg-white sm:px-6 sm:py-5"
                   >
                     <span>{faq.question}</span>
                     <ChevronDown
-                      className={`h-5 w-5 shrink-0 text-lf-muted transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-lf-green-dark' : ''
+                      className={`h-5 w-5 shrink-0 text-[#52627E] transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#1558D6]' : ''
                       }`}
                       aria-hidden="true"
                     />
@@ -98,7 +98,7 @@ export default function FAQSection() {
                     id={panelId}
                     role="region"
                     aria-labelledby={buttonId}
-                    className="border-t border-lf-line bg-white px-5 pb-5 pt-3 text-sm leading-relaxed text-lf-muted sm:px-6"
+                    className="border-t border-[#E5EDF7] bg-white px-5 py-4 text-sm leading-relaxed text-[#52627E] sm:px-6"
                   >
                     {faq.answer}
                   </div>

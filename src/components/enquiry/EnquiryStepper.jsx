@@ -1,23 +1,34 @@
 import { Check } from 'lucide-react';
 
-const STEPS = [
+const DEFAULT_THREE_STEPS = [
   { number: 1, title: 'Personal Details', subtitle: 'Basic contact & profile' },
   { number: 2, title: 'Financial Requirements', subtitle: 'Income & loan details' },
   { number: 3, title: 'Review & Consent', subtitle: 'Verify & submit' },
 ];
 
-export default function EnquiryStepper({ currentStep }) {
-  const progressPercent = Math.round((currentStep / STEPS.length) * 100);
+export default function EnquiryStepper({
+  currentStep,
+  steps = DEFAULT_THREE_STEPS,
+  showDesktopPills = true,
+}) {
+  const progressPercent = Math.round((currentStep / steps.length) * 100);
+  const gridColsClass =
+    steps.length === 5
+      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5'
+      : 'grid-cols-1 sm:grid-cols-3';
 
   return (
     <div className="mb-7">
       {/* Progress Bar */}
       <div className="mb-4">
-        <div className="mb-2 flex items-center justify-between text-xs font-semibold text-lf-muted">
+        <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#52627E]">
           <span className="uppercase tracking-wide">
-            Step {currentStep} of {STEPS.length}
+            Step {currentStep} of {steps.length} &mdash;{' '}
+            <span className="text-[#102B68]">
+              {steps.find((s) => s.number === currentStep)?.title || ''}
+            </span>
           </span>
-          <span className="tabular-nums font-bold text-lf-green-dark">
+          <span className="tabular-nums font-extrabold text-[#1558D6]">
             {progressPercent}%
           </span>
         </div>
@@ -27,18 +38,22 @@ export default function EnquiryStepper({ currentStep }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Enquiry form progress"
-          className="h-1.5 w-full overflow-hidden rounded-full bg-[#edf1f5]"
+          className="h-2 w-full overflow-hidden rounded-full bg-[#E5EDF7]"
         >
           <div
-            className="h-full rounded-full bg-lf-green transition-all duration-300 ease-out"
+            className="h-full rounded-full bg-[#17852E] transition-all duration-300 ease-out"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
       </div>
 
       {/* Step Indicators */}
-      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {STEPS.map((step) => {
+      <ol
+        className={`grid gap-2.5 ${gridColsClass} ${
+          showDesktopPills ? '' : 'lg:hidden'
+        }`}
+      >
+        {steps.map((step) => {
           const isCompleted = currentStep > step.number;
           const isCurrent = currentStep === step.number;
 
@@ -46,25 +61,25 @@ export default function EnquiryStepper({ currentStep }) {
             <li
               key={step.number}
               aria-current={isCurrent ? 'step' : undefined}
-              className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition-colors ${
+              className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 transition-colors ${
                 isCurrent
-                  ? 'border-lf-green bg-lf-green-soft/60'
+                  ? 'border-[#1558D6] bg-[#EDF6FF]'
                   : isCompleted
-                    ? 'border-lf-green-border bg-lf-green-tint'
-                    : 'border-lf-line bg-white'
+                    ? 'border-[#BCE6C6] bg-[#E9F8ED]'
+                    : 'border-[#E5EDF7] bg-white'
               }`}
             >
               <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                   isCompleted
-                    ? 'bg-lf-green text-white'
+                    ? 'bg-[#17852E] text-white'
                     : isCurrent
-                      ? 'bg-lf-navy text-white'
-                      : 'bg-[#edf1f5] text-lf-muted'
+                      ? 'bg-[#1558D6] text-white'
+                      : 'bg-[#EDF6FF] text-[#52627E]'
                 }`}
               >
                 {isCompleted ? (
-                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
                   step.number
                 )}
@@ -72,13 +87,15 @@ export default function EnquiryStepper({ currentStep }) {
 
               <div className="min-w-0">
                 <p
-                  className={`truncate text-sm font-bold ${
-                    isCurrent || isCompleted ? 'text-lf-navy' : 'text-lf-muted'
+                  className={`truncate text-xs font-extrabold sm:text-sm ${
+                    isCurrent || isCompleted ? 'text-[#102B68]' : 'text-[#52627E]'
                   }`}
                 >
                   {step.title}
                 </p>
-                <p className="truncate text-xs text-lf-muted">{step.subtitle}</p>
+                {step.subtitle && (
+                  <p className="truncate text-xs text-[#52627E]">{step.subtitle}</p>
+                )}
               </div>
             </li>
           );

@@ -18,6 +18,9 @@ const ROUTE_TITLE_MAP = {
   '/': 'MUKTIVA | Personal Loan Enquiry',
   '/apply': 'MUKTIVA | Apply for Personal Loan',
   '/application-success': 'MUKTIVA | Enquiry Submitted',
+  '/customer/login': 'MUKTIVA | Customer Application Login',
+  '/customer/portal': 'MUKTIVA | My Applications',
+  '/customer/applications/:id': 'MUKTIVA | Track Application',
   '/privacy-policy': 'MUKTIVA | Privacy Policy',
   '/terms-and-conditions': 'MUKTIVA | Terms and Conditions',
   '/cookie-policy': 'MUKTIVA | Cookie Policy',
@@ -53,11 +56,39 @@ export function classifyRoute(pathname, search, authRole) {
     sanitizedPathOnly === '/dsa/forgot-password' ||
     sanitizedPathOnly.startsWith('/dsa/reset-password');
   const isSuperAdminAuthPage = sanitizedPathOnly === '/super-admin/login';
+  const isCustomerAuthPage = sanitizedPathOnly === '/customer/login';
 
   const isDsaProtected =
     sanitizedPathOnly.startsWith('/dsa/') && !isDsaAuthPage;
   const isSuperAdminProtected =
     sanitizedPathOnly.startsWith('/super-admin/') && !isSuperAdminAuthPage;
+  const isCustomerProtected =
+    sanitizedPathOnly === '/customer/portal' ||
+    sanitizedPathOnly.startsWith('/customer/applications/');
+
+  if (isCustomerProtected) {
+    return {
+      sanitizedFull,
+      title: ROUTE_TITLE_MAP[sanitizedPathOnly] || 'MUKTIVA | Customer Portal',
+      pageCategory: 'customer_portal',
+      userType: authRole || USER_ROLES.CUSTOMER,
+      isProtected: true,
+      allowedRoles: [USER_ROLES.CUSTOMER],
+      isAdminDashboard: false,
+    };
+  }
+
+  if (isCustomerAuthPage) {
+    return {
+      sanitizedFull,
+      title: ROUTE_TITLE_MAP[sanitizedPathOnly] || 'MUKTIVA | Customer Login',
+      pageCategory: 'customer_portal',
+      userType: authRole || USER_ROLES.CUSTOMER,
+      isProtected: false,
+      allowedRoles: [],
+      isAdminDashboard: false,
+    };
+  }
 
   if (isDsaProtected) {
     return {

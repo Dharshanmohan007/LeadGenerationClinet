@@ -212,7 +212,7 @@
       ]
     },
     {
-      "source": "/(dsa|super-admin)(.*)",
+      "source": "/(dsa|super-admin|customer)(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -245,6 +245,18 @@
     },
     {
       "source": "/application-success",
+      "destination": "/"
+    },
+    {
+      "source": "/customer/login",
+      "destination": "/"
+    },
+    {
+      "source": "/customer/portal",
+      "destination": "/"
+    },
+    {
+      "source": "/customer/applications/:id",
       "destination": "/"
     },
     {

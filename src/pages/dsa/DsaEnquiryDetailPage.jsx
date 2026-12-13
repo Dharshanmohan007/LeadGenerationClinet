@@ -12,9 +12,12 @@ import {
   Clock,
   Edit3,
   MessageSquarePlus,
+  RotateCcw,
+  Trash2,
 } from 'lucide-react';
 import Button from '../../components/common/Button';
 import EnquiryEditModal from '../../components/dsa/enquiries/EnquiryEditModal';
+import PermanentDeleteConfirmModal from '../../components/dsa/enquiries/PermanentDeleteConfirmModal';
 import {
   EnquirySourceBadge,
   EnquiryStatusBadge,
@@ -31,6 +34,9 @@ import {
 } from '../../services/analytics';
 import {
   getDsaEnquiryDetail,
+  permanentlyDeleteDsaEnquiry,
+  recoverDeletedDsaEnquiry,
+  softDeleteDsaEnquiry,
   updateDsaEnquiry,
 } from '../../services/dsa/dsaService';
 import { formatINR } from '../../utils/formatters';
@@ -50,6 +56,7 @@ export default function DsaEnquiryDetailPage() {
   const [isSavingAction, setIsSavingAction] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showPermanentDeleteModal, setShowPermanentDeleteModal] = useState(false);
   const lastViewedEnquiryKeyRef = useRef('');
 
   const loadDetail = useCallback(async () => {
@@ -172,6 +179,65 @@ export default function DsaEnquiryDetailPage() {
     }
   }
 
+  async function handleSoftDelete() {
+    if (isSavingAction || !enquiry) return;
+    setIsSavingAction(true);
+    setFeedback(null);
+    try {
+      await softDeleteDsaEnquiry(enquiry._id, enquiry.source);
+      const sourceMeta =
+        ENQUIRY_SOURCE_META[enquiry.source] || ENQUIRY_SOURCE_META.website;
+      navigate(sourceMeta.route, { replace: true });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err?.message || 'Unable to move enquiry to Deleted Enquiries.',
+      });
+    } finally {
+      setIsSavingAction(false);
+    }
+  }
+
+  async function handleRecover() {
+    if (isSavingAction || !enquiry) return;
+    setIsSavingAction(true);
+    setFeedback(null);
+    try {
+      const res = await recoverDeletedDsaEnquiry(enquiry._id);
+      navigate(`/dsa/enquiries/${enquiry._id}?source=${res.recoveredTo}`, {
+        replace: true,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err?.message || 'Unable to recover enquiry.',
+      });
+    } finally {
+      setIsSavingAction(false);
+    }
+  }
+
+  async function handlePermanentDeleteConfirm() {
+    if (isSavingAction || !enquiry) return;
+    setIsSavingAction(true);
+    setFeedback(null);
+    try {
+      await permanentlyDeleteDsaEnquiry(enquiry._id);
+      setShowPermanentDeleteModal(false);
+      navigate('/dsa/enquiries/deleted', { replace: true });
+    } catch (err) {
+      setShowPermanentDeleteModal(false);
+      setFeedback({
+        type: 'error',
+        message: err?.message || 'Unable to permanently delete enquiry.',
+      });
+    } finally {
+      setIsSavingAction(false);
+    }
+  }
+
+  const isDeletedRecord = enquiry?.source === 'deleted';
+
   return (
     <DsaLayout
       pageTitle={enquiry ? `Enquiry ${enquiry.referenceId}` : 'Enquiry Details'}
@@ -190,32 +256,66 @@ export default function DsaEnquiryDetailPage() {
 
           {enquiry && (
             <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowEditModal(true)}
-              >
-                <Edit3 className="h-4 w-4" aria-hidden="true" />
-                Edit Details
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleArchiveToggle}
-                disabled={isSavingAction}
-              >
-                {enquiry.isArchived ? (
-                  <>
-                    <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
-                    Unarchive
-                  </>
-                ) : (
-                  <>
-                    <Archive className="h-4 w-4" aria-hidden="true" />
-                    Archive
-                  </>
-                )}
-              </Button>
+              {isDeletedRecord ? (
+                <>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={handleRecover}
+                    disabled={isSavingAction}
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    Recover Enquiry
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => setShowPermanentDeleteModal(true)}
+                    disabled={isSavingAction}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    Delete Permanently
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowEditModal(true)}
+                  >
+                    <Edit3 className="h-4 w-4" aria-hidden="true" />
+                    Edit Details
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleArchiveToggle}
+                    disabled={isSavingAction}
+                  >
+                    {enquiry.isArchived ? (
+                      <>
+                        <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
+                        Unarchive
+                      </>
+                    ) : (
+                      <>
+                        <Archive className="h-4 w-4" aria-hidden="true" />
+                        Archive
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={handleSoftDelete}
+                    disabled={isSavingAction}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    Delete
+                  </Button>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -257,6 +357,9 @@ export default function DsaEnquiryDetailPage() {
                       {enquiry.referenceId}
                     </h2>
                     <EnquirySourceBadge source={enquiry.source} />
+                    {isDeletedRecord && enquiry.originalSource && (
+                      <EnquirySourceBadge source={enquiry.originalSource} />
+                    )}
                     <EnquiryStatusBadge status={enquiry.status} />
                     {enquiry.isArchived && (
                       <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
@@ -265,8 +368,14 @@ export default function DsaEnquiryDetailPage() {
                     )}
                   </div>
                   <p className="mt-2 text-xs text-lf-muted">
-                    Created: {formatDateTime(enquiry.createdAt)} &bull; Last
-                    Updated: {formatDateTime(enquiry.updatedAt)}
+                    Created:{' '}
+                    {formatDateTime(
+                      enquiry.originalCreatedAt || enquiry.createdAt
+                    )}{' '}
+                    &bull;{' '}
+                    {isDeletedRecord
+                      ? `Deleted: ${formatDateTime(enquiry.deletedAt)}`
+                      : `Last Updated: ${formatDateTime(enquiry.updatedAt)}`}
                   </p>
                 </div>
 
@@ -343,7 +452,8 @@ export default function DsaEnquiryDetailPage() {
 
             {/* Update Status + Add Follow-up Note & Activity Log */}
             <div className="grid gap-6 lg:grid-cols-12">
-              <section className="rounded-2xl border border-lf-line bg-white p-6 shadow-2xs lg:col-span-5">
+              {!isDeletedRecord && (
+                <section className="rounded-2xl border border-lf-line bg-white p-6 shadow-2xs lg:col-span-5">
                 <h3 className="flex items-center gap-2 text-base font-bold text-lf-navy">
                   <MessageSquarePlus className="h-4 w-4 text-lf-green" aria-hidden="true" />
                   Update Status &amp; Add Note
@@ -400,8 +510,13 @@ export default function DsaEnquiryDetailPage() {
                   </Button>
                 </form>
               </section>
+              )}
 
-              <section className="rounded-2xl border border-lf-line bg-white p-6 shadow-2xs lg:col-span-7">
+              <section
+                className={`rounded-2xl border border-lf-line bg-white p-6 shadow-2xs ${
+                  isDeletedRecord ? 'lg:col-span-12' : 'lg:col-span-7'
+                }`}
+              >
                 <h3 className="flex items-center gap-2 text-base font-bold text-lf-navy">
                   <Clock className="h-4 w-4 text-lf-green" aria-hidden="true" />
                   Activity &amp; Follow-up History
@@ -469,7 +584,7 @@ export default function DsaEnquiryDetailPage() {
         )}
       </div>
 
-      {showEditModal && enquiry && (
+      {showEditModal && enquiry && !isDeletedRecord && (
         <EnquiryEditModal
           enquiry={enquiry}
           onClose={() => setShowEditModal(false)}
@@ -496,6 +611,17 @@ export default function DsaEnquiryDetailPage() {
               });
             }
           }}
+        />
+      )}
+
+      {showPermanentDeleteModal && enquiry && (
+        <PermanentDeleteConfirmModal
+          enquiry={enquiry}
+          isDeleting={isSavingAction}
+          onCancel={() => {
+            if (!isSavingAction) setShowPermanentDeleteModal(false);
+          }}
+          onConfirm={handlePermanentDeleteConfirm}
         />
       )}
     </DsaLayout>

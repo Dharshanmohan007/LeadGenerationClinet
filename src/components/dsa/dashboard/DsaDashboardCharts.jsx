@@ -230,7 +230,8 @@ export default function DsaDashboardCharts({
               <span className="text-lf-muted">
                 (Web {activePoint.bucket.website ?? 0} &bull; CIBIL{' '}
                 {activePoint.bucket.cibil ?? 0} &bull; Bank{' '}
-                {activePoint.bucket.bankRejected ?? 0})
+                {activePoint.bucket.bankRejected ?? 0} &bull; Manual{' '}
+                {activePoint.bucket.manual ?? 0})
               </span>
             </div>
           ) : (

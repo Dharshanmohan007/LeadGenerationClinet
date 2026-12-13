@@ -51,9 +51,8 @@ export default function AccessibilityPage() {
                 </li>
                 <li>
                   <strong>Color Contrast &amp; Readable Typography:</strong>{' '}
-                  High-contrast foreground/background pairings, readable mobile
-                  font sizing, and <code>prefers-color-scheme: dark</code>{' '}
-                  support.
+                  High-contrast foreground/background pairings and readable mobile
+                  font sizing across a consistent light-theme palette.
                 </li>
                 <li>
                   <strong>Semantic Landmarks &amp; Screen-Reader Labels:</strong>{' '}

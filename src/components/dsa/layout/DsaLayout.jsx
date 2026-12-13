@@ -3,11 +3,13 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Ban,
   Bell,
+  FilePlus2,
   FileSpreadsheet,
   Globe,
   LayoutDashboard,
   LogOut,
   Menu,
+  Trash2,
   UserCircle,
   X,
 } from 'lucide-react';
@@ -24,6 +26,16 @@ const SIDEBAR_ITEMS = [
     label: 'Bank Rejected',
     to: '/dsa/enquiries/bank-rejected',
     icon: Ban,
+  },
+  {
+    label: 'Manual Enquiry',
+    to: '/dsa/enquiries/manual',
+    icon: FilePlus2,
+  },
+  {
+    label: 'Deleted Enquiry',
+    to: '/dsa/enquiries/deleted',
+    icon: Trash2,
   },
   {
     label: 'Notifications',

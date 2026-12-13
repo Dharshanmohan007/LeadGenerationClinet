@@ -137,6 +137,7 @@ export default function DsaNotificationsPage() {
                 <option value="website">Website Enquiries</option>
                 <option value="cibil">CIBIL Enquiries</option>
                 <option value="bank_rejected">Bank Rejected</option>
+                <option value="manual">Manual Enquiries</option>
               </select>
             </div>
 

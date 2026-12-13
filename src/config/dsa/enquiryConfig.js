@@ -34,9 +34,25 @@ export const ENQUIRY_SOURCE_META = {
     key: 'bank_rejected',
     label: 'Bank Rejected Enquiry',
     shortLabel: 'Bank Rejected',
-    route: '/dsa/enquiries/bank_rejected'.replace('_', '-'),
+    route: '/dsa/enquiries/bank-rejected',
     badgeClass: 'bg-amber-50 text-amber-800 ring-amber-200',
     barColor: 'bg-amber-500',
+  },
+  manual: {
+    key: 'manual',
+    label: 'Manual Enquiry',
+    shortLabel: 'Manual',
+    route: '/dsa/enquiries/manual',
+    badgeClass: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+    barColor: 'bg-indigo-500',
+  },
+  deleted: {
+    key: 'deleted',
+    label: 'Deleted Enquiry',
+    shortLabel: 'Deleted',
+    route: '/dsa/enquiries/deleted',
+    badgeClass: 'bg-rose-50 text-[#b42318] ring-rose-200',
+    barColor: 'bg-[#b42318]',
   },
 };
 

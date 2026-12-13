@@ -296,6 +296,14 @@
       "destination": "/"
     },
     {
+      "source": "/dsa/enquiries/manual",
+      "destination": "/"
+    },
+    {
+      "source": "/dsa/enquiries/deleted",
+      "destination": "/"
+    },
+    {
       "source": "/dsa/enquiries/:id",
       "destination": "/"
     },

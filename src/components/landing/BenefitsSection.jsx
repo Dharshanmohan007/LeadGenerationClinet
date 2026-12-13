@@ -111,7 +111,7 @@ export default function BenefitsSection() {
         </div>
 
         {/* Summary Strip & Non-Lender Clarification */}
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-[#E7EDF6] bg-white p-4 text-center shadow-[0_9px_26px_rgba(25,63,125,0.04)]">
             <strong className="block text-lg font-extrabold text-[#102B68]">
               3 steps + verification
@@ -136,7 +136,7 @@ export default function BenefitsSection() {
               Separate bureau &amp; enquiry permissions
             </span>
           </div>
-        </div>
+        </div> */}
       </div>
     </section>
   );

@@ -4,6 +4,8 @@ const SOURCE_ENDPOINT_MAP = {
   website: '/dsa/enquiries/website',
   cibil: '/dsa/enquiries/cibil',
   bank_rejected: '/dsa/enquiries/bank-rejected',
+  manual: '/dsa/enquiries/manual',
+  deleted: '/dsa/enquiries/deleted',
 };
 
 export async function getDsaDashboardStats(period = 'daily') {
@@ -70,6 +72,65 @@ export async function updateDsaEnquiry(id, payload, source = '') {
     };
   } catch (error) {
     throw toApiError(error, 'Unable to update enquiry.');
+  }
+}
+
+export async function createDsaManualEnquiry(payload) {
+  try {
+    const response = await apiClient.post('/dsa/enquiries/manual', payload);
+    return {
+      enquiry: response.data?.data?.enquiry,
+      message: response.data?.message || 'Manual enquiry added successfully.',
+    };
+  } catch (error) {
+    throw toApiError(error, 'Unable to create manual enquiry.');
+  }
+}
+
+export async function softDeleteDsaEnquiry(id, source = '') {
+  const basePath =
+    source && SOURCE_ENDPOINT_MAP[source]
+      ? `${SOURCE_ENDPOINT_MAP[source]}/${id}`
+      : `/dsa/enquiries/${id}`;
+
+  try {
+    const response = await apiClient.delete(basePath, {
+      params: source ? { source } : undefined,
+    });
+    return {
+      deletedEnquiry: response.data?.data?.deletedEnquiry,
+      message: response.data?.message || 'Enquiry moved to Deleted Enquiries.',
+    };
+  } catch (error) {
+    throw toApiError(error, 'Unable to delete enquiry.');
+  }
+}
+
+export async function recoverDeletedDsaEnquiry(id) {
+  try {
+    const response = await apiClient.post(
+      `/dsa/enquiries/deleted/${id}/recover`,
+      {}
+    );
+    return {
+      enquiry: response.data?.data?.enquiry,
+      recoveredTo: response.data?.data?.recoveredTo,
+      message: response.data?.message || 'Enquiry recovered successfully.',
+    };
+  } catch (error) {
+    throw toApiError(error, 'Unable to recover enquiry.');
+  }
+}
+
+export async function permanentlyDeleteDsaEnquiry(id) {
+  try {
+    const response = await apiClient.delete(`/dsa/enquiries/deleted/${id}`);
+    return {
+      data: response.data?.data,
+      message: response.data?.message || 'Enquiry permanently deleted.',
+    };
+  } catch (error) {
+    throw toApiError(error, 'Unable to permanently delete enquiry.');
   }
 }
 

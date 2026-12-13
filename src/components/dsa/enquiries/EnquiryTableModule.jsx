@@ -12,13 +12,21 @@ import {
   Filter,
   Inbox,
   RefreshCw,
+  RotateCcw,
   Search,
+  Trash2,
   X,
 } from 'lucide-react';
-import { ENQUIRY_STATUS_OPTIONS } from '../../../config/dsa/enquiryConfig';
+import {
+  ENQUIRY_SOURCE_META,
+  ENQUIRY_STATUS_OPTIONS,
+} from '../../../config/dsa/enquiryConfig';
 import { trackAdminStatusChange } from '../../../services/analytics';
 import {
   listDsaEnquiries,
+  permanentlyDeleteDsaEnquiry,
+  recoverDeletedDsaEnquiry,
+  softDeleteDsaEnquiry,
   updateDsaEnquiry,
 } from '../../../services/dsa/dsaService';
 import {
@@ -28,11 +36,12 @@ import {
 import { formatINR } from '../../../utils/formatters';
 import Button from '../../common/Button';
 import EnquiryEditModal from './EnquiryEditModal';
-import { EnquiryStatusBadge } from './EnquiryStatusBadge';
+import { EnquirySourceBadge, EnquiryStatusBadge } from './EnquiryStatusBadge';
+import PermanentDeleteConfirmModal from './PermanentDeleteConfirmModal';
 
 /**
- * Reusable enquiry management table module shared across Website Enquiries,
- * CIBIL Enquiries, and Bank Rejected Enquiries while preserving independent
+ * Reusable enquiry management table module shared across Website, CIBIL,
+ * Bank Rejected, Manual, and Deleted Enquiries while preserving independent
  * URL search, filter, sort, and pagination states per module.
  */
 export default function EnquiryTableModule({
@@ -42,7 +51,10 @@ export default function EnquiryTableModule({
   emptyTitle,
   emptyDescription,
   columns,
+  headerActions = null,
+  refreshTrigger = 0,
 }) {
+  const isDeletedModule = source === 'deleted';
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchDraft, setSearchDraft] = useState(
@@ -55,6 +67,8 @@ export default function EnquiryTableModule({
   const [error, setError] = useState('');
   const [toast, setToast] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
+  const [permanentDeleteTarget, setPermanentDeleteTarget] = useState(null);
+  const [isPermanentlyDeleting, setIsPermanentlyDeleting] = useState(false);
   const [busyRowId, setBusyRowId] = useState(null);
 
   const tableScrollRef = useRef(null);
@@ -76,17 +90,20 @@ export default function EnquiryTableModule({
       employment: searchParams.get('employment') || 'all',
       city: searchParams.get('city') || '',
       purpose: searchParams.get('purpose') || 'all',
+      originalSource: searchParams.get('originalSource') || 'all',
       minAmount: searchParams.get('minAmount') || '',
       maxAmount: searchParams.get('maxAmount') || '',
       dateFrom: searchParams.get('dateFrom') || '',
       dateTo: searchParams.get('dateTo') || '',
-      archived: searchParams.get('archived') || 'false',
-      sortBy: searchParams.get('sortBy') || 'createdAt',
+      archived:
+        searchParams.get('archived') || (isDeletedModule ? 'all' : 'false'),
+      sortBy:
+        searchParams.get('sortBy') || (isDeletedModule ? 'deletedAt' : 'createdAt'),
       sortOrder: searchParams.get('sortOrder') || 'desc',
       page: Number(searchParams.get('page')) || 1,
       limit: Number(searchParams.get('limit')) || 10,
     }),
-    [searchParams]
+    [searchParams, isDeletedModule]
   );
 
   const updateParams = useCallback(
@@ -102,7 +119,8 @@ export default function EnquiryTableModule({
               (key === 'status' && val === 'all') ||
               (key === 'employment' && val === 'all') ||
               (key === 'purpose' && val === 'all') ||
-              (key === 'archived' && val === 'false')
+              (key === 'originalSource' && val === 'all') ||
+              (key === 'archived' && val === (isDeletedModule ? 'all' : 'false'))
             ) {
               next.delete(key);
             } else {
@@ -117,7 +135,7 @@ export default function EnquiryTableModule({
         { replace: true }
       );
     },
-    [setSearchParams]
+    [setSearchParams, isDeletedModule]
   );
 
   // Debounce search input (350ms)
@@ -134,18 +152,22 @@ export default function EnquiryTableModule({
     setIsLoading(true);
     setError('');
     try {
-      const result = await listDsaEnquiries(source, queryState);
+      const apiParams = { ...queryState };
+      if (!isDeletedModule) {
+        delete apiParams.originalSource;
+      }
+      const result = await listDsaEnquiries(source, apiParams);
       setData(result);
     } catch (err) {
       setError(err?.message || 'Unable to load enquiry records.');
     } finally {
       setIsLoading(false);
     }
-  }, [source, queryState]);
+  }, [source, queryState, isDeletedModule]);
 
   useEffect(() => {
     fetchRecords();
-  }, [fetchRecords]);
+  }, [fetchRecords, refreshTrigger]);
 
   function showToast(type, message) {
     setToast({ type, message });
@@ -248,6 +270,64 @@ export default function EnquiryTableModule({
     }
   }
 
+  async function handleSoftDelete(item) {
+    if (busyRowId) return;
+    setBusyRowId(item._id);
+    try {
+      await softDeleteDsaEnquiry(item._id, source);
+      showToast(
+        'success',
+        `Moved enquiry ${item.referenceId} to Deleted Enquiries.`
+      );
+      await fetchRecords();
+    } catch (err) {
+      showToast('error', err?.message || 'Failed to delete enquiry.');
+    } finally {
+      setBusyRowId(null);
+    }
+  }
+
+  async function handleRecover(item) {
+    if (busyRowId) return;
+    setBusyRowId(item._id);
+    try {
+      const res = await recoverDeletedDsaEnquiry(item._id);
+      const targetLabel =
+        ENQUIRY_SOURCE_META[res.recoveredTo]?.label || 'its original table';
+      showToast(
+        'success',
+        `Recovered enquiry ${item.referenceId} back to ${targetLabel}.`
+      );
+      await fetchRecords();
+    } catch (err) {
+      showToast('error', err?.message || 'Failed to recover enquiry.');
+    } finally {
+      setBusyRowId(null);
+    }
+  }
+
+  async function handlePermanentDeleteConfirm() {
+    if (!permanentDeleteTarget || isPermanentlyDeleting) return;
+    setIsPermanentlyDeleting(true);
+    const target = permanentDeleteTarget;
+    try {
+      await permanentlyDeleteDsaEnquiry(target._id);
+      setPermanentDeleteTarget(null);
+      showToast(
+        'success',
+        `Permanently deleted enquiry ${target.referenceId}.`
+      );
+      await fetchRecords();
+    } catch (err) {
+      showToast(
+        'error',
+        err?.message || 'Failed to permanently delete enquiry.'
+      );
+    } finally {
+      setIsPermanentlyDeleting(false);
+    }
+  }
+
   const activeChips = useMemo(() => {
     const chips = [];
     if (queryState.search)
@@ -260,6 +340,11 @@ export default function EnquiryTableModule({
       chips.push({ key: 'city', label: `City: ${queryState.city}` });
     if (queryState.purpose !== 'all')
       chips.push({ key: 'purpose', label: `Purpose: ${queryState.purpose}` });
+    if (isDeletedModule && queryState.originalSource !== 'all')
+      chips.push({
+        key: 'originalSource',
+        label: `Source: ${ENQUIRY_SOURCE_META[queryState.originalSource]?.shortLabel || queryState.originalSource}`,
+      });
     if (queryState.minAmount || queryState.maxAmount)
       chips.push({
         key: 'amountRange',
@@ -270,14 +355,14 @@ export default function EnquiryTableModule({
         key: 'dateRange',
         label: `Date: ${queryState.dateFrom || '...'} to ${queryState.dateTo || '...'}`,
       });
-    if (queryState.archived !== 'false')
+    if (!isDeletedModule && queryState.archived !== 'false')
       chips.push({
         key: 'archived',
         label:
           queryState.archived === 'true' ? 'Showing: Archived' : 'Showing: All',
       });
     return chips;
-  }, [queryState]);
+  }, [queryState, isDeletedModule]);
 
   function removeChip(chipKey) {
     if (chipKey === 'search') {
@@ -289,19 +374,30 @@ export default function EnquiryTableModule({
       updateParams({ dateFrom: '', dateTo: '' });
     } else if (chipKey === 'archived') {
       updateParams({ archived: 'false' });
+    } else if (chipKey === 'originalSource') {
+      updateParams({ originalSource: 'all' });
     } else {
       updateParams({ [chipKey]: '' });
     }
   }
 
   const items = data?.items || [];
-  const summary = data?.summary || {
-    totalActive: 0,
-    newCount: 0,
-    inProgressCount: 0,
-    convertedCount: 0,
-    archivedCount: 0,
-  };
+  const summary = data?.summary || {};
+  const kpiCards = isDeletedModule
+    ? [
+        { label: 'Total Deleted', value: summary.totalDeleted ?? 0 },
+        { label: 'From Website', value: summary.websiteCount ?? 0 },
+        { label: 'From CIBIL', value: summary.cibilCount ?? 0 },
+        { label: 'From Bank Rejected', value: summary.bankRejectedCount ?? 0 },
+        { label: 'From Manual', value: summary.manualCount ?? 0 },
+      ]
+    : [
+        { label: 'Active Leads', value: summary.totalActive ?? 0 },
+        { label: 'New', value: summary.newCount ?? 0 },
+        { label: 'In Progress', value: summary.inProgressCount ?? 0 },
+        { label: 'Converted', value: summary.convertedCount ?? 0 },
+        { label: 'Archived', value: summary.archivedCount ?? 0 },
+      ];
   const pagination = data?.pagination || {
     page: 1,
     limit: 10,
@@ -317,29 +413,26 @@ export default function EnquiryTableModule({
           <h2 className="text-xl font-bold text-lf-navy">{title}</h2>
           <p className="mt-0.5 text-sm text-lf-muted">{description}</p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={fetchRecords}
-          disabled={isLoading}
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
-            aria-hidden="true"
-          />
-          Refresh
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {headerActions}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchRecords}
+            disabled={isLoading}
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {[
-          { label: 'Active Leads', value: summary.totalActive },
-          { label: 'New', value: summary.newCount },
-          { label: 'In Progress', value: summary.inProgressCount },
-          { label: 'Converted', value: summary.convertedCount },
-          { label: 'Archived', value: summary.archivedCount },
-        ].map((card) => (
+        {kpiCards.map((card) => (
           <div
             key={card.label}
             className="rounded-xl border border-lf-line bg-white px-4 py-3 shadow-2xs"
@@ -471,20 +564,41 @@ export default function EnquiryTableModule({
               </select>
             </div>
 
-            <div>
-              <label className="block text-[11px] font-bold text-lf-muted">
-                Archive View
-              </label>
-              <select
-                value={queryState.archived}
-                onChange={(e) => updateParams({ archived: e.target.value })}
-                className="mt-1 w-full rounded-[9px] border border-[#d8e0e8] px-3 py-2 text-xs text-lf-ink"
-              >
-                <option value="false">Active Enquiries</option>
-                <option value="true">Archived Only</option>
-                <option value="all">All Records</option>
-              </select>
-            </div>
+            {isDeletedModule ? (
+              <div>
+                <label className="block text-[11px] font-bold text-lf-muted">
+                  Original Source
+                </label>
+                <select
+                  value={queryState.originalSource}
+                  onChange={(e) =>
+                    updateParams({ originalSource: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-[9px] border border-[#d8e0e8] px-3 py-2 text-xs text-lf-ink"
+                >
+                  <option value="all">All Sources</option>
+                  <option value="website">Website Enquiry</option>
+                  <option value="cibil">CIBIL Enquiry</option>
+                  <option value="bank_rejected">Bank Rejected</option>
+                  <option value="manual">Manual Enquiry</option>
+                </select>
+              </div>
+            ) : (
+              <div>
+                <label className="block text-[11px] font-bold text-lf-muted">
+                  Archive View
+                </label>
+                <select
+                  value={queryState.archived}
+                  onChange={(e) => updateParams({ archived: e.target.value })}
+                  className="mt-1 w-full rounded-[9px] border border-[#d8e0e8] px-3 py-2 text-xs text-lf-ink"
+                >
+                  <option value="false">Active Enquiries</option>
+                  <option value="true">Archived Only</option>
+                  <option value="all">All Records</option>
+                </select>
+              </div>
+            )}
 
             <div>
               <label className="block text-[11px] font-bold text-lf-muted">
@@ -709,28 +823,67 @@ export default function EnquiryTableModule({
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             View
                           </Link>
-                          <button
-                            type="button"
-                            onClick={() => setEditingItem(item)}
-                            title="Edit enquiry"
-                            className="inline-flex items-center gap-1 rounded-lg border border-lf-line bg-white px-2.5 py-1.5 text-xs font-bold text-lf-navy hover:bg-lf-bg cursor-pointer"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleArchiveToggle(item)}
-                            disabled={busyRowId === item._id}
-                            title={item.isArchived ? 'Restore enquiry' : 'Archive enquiry'}
-                            className="inline-flex items-center rounded-lg border border-lf-line bg-white p-1.5 text-lf-muted hover:bg-lf-bg hover:text-lf-navy cursor-pointer disabled:opacity-50"
-                          >
-                            {item.isArchived ? (
-                              <ArchiveRestore className="h-3.5 w-3.5" aria-hidden="true" />
-                            ) : (
-                              <Archive className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
-                          </button>
+
+                          {isDeletedModule ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleRecover(item)}
+                                disabled={busyRowId === item._id}
+                                title="Recover enquiry back to original table"
+                                className="inline-flex items-center gap-1 rounded-lg border border-lf-green-border bg-lf-green-soft px-2.5 py-1.5 text-xs font-bold text-lf-green-dark hover:bg-lf-green hover:text-white cursor-pointer disabled:opacity-50 transition-colors"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                                Recover
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPermanentDeleteTarget(item)}
+                                disabled={busyRowId === item._id}
+                                title="Delete enquiry permanently"
+                                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-[#b42318] hover:bg-[#b42318] hover:text-white cursor-pointer disabled:opacity-50 transition-colors"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                Delete
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setEditingItem(item)}
+                                title="Edit enquiry"
+                                className="inline-flex items-center gap-1 rounded-lg border border-lf-line bg-white px-2.5 py-1.5 text-xs font-bold text-lf-navy hover:bg-lf-bg cursor-pointer"
+                              >
+                                <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleArchiveToggle(item)}
+                                disabled={busyRowId === item._id}
+                                title={item.isArchived ? 'Restore enquiry' : 'Archive enquiry'}
+                                className="inline-flex items-center rounded-lg border border-lf-line bg-white p-1.5 text-lf-muted hover:bg-lf-bg hover:text-lf-navy cursor-pointer disabled:opacity-50"
+                              >
+                                {item.isArchived ? (
+                                  <ArchiveRestore className="h-3.5 w-3.5" aria-hidden="true" />
+                                ) : (
+                                  <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSoftDelete(item)}
+                                disabled={busyRowId === item._id}
+                                title="Move enquiry to Deleted Enquiries"
+                                aria-label={`Delete enquiry ${item.referenceId}`}
+                                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-[#b42318] hover:bg-[#b42318] hover:text-white cursor-pointer disabled:opacity-50 transition-colors"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                Delete
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -753,7 +906,12 @@ export default function EnquiryTableModule({
                         {item.mobile} &bull; {item.city || '—'}
                       </p>
                     </div>
-                    <EnquiryStatusBadge status={item.status} />
+                    <div className="flex flex-col items-end gap-1">
+                      <EnquiryStatusBadge status={item.status} />
+                      {isDeletedModule && item.originalSource && (
+                        <EnquirySourceBadge source={item.originalSource} />
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs text-lf-muted">
@@ -764,35 +922,72 @@ export default function EnquiryTableModule({
                       </strong>
                     </span>
                     <span>
-                      {new Date(item.createdAt).toLocaleDateString('en-IN')}
+                      {new Date(
+                        item.originalCreatedAt || item.enquiryDate || item.createdAt
+                      ).toLocaleDateString('en-IN')}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
                     <Link
                       to={`/dsa/enquiries/${item._id}?source=${source}`}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-lf-line bg-lf-bg py-2 text-xs font-bold text-lf-navy"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-lf-line bg-lf-bg px-3 py-2 text-xs font-bold text-lf-navy"
                     >
-                      <Eye className="h-3.5 w-3.5" /> View Details
+                      <Eye className="h-3.5 w-3.5" /> View
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => setEditingItem(item)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-lf-line bg-white py-2 text-xs font-bold text-lf-navy"
-                    >
-                      <Edit3 className="h-3.5 w-3.5" /> Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleArchiveToggle(item)}
-                      className="inline-flex items-center justify-center rounded-lg border border-lf-line bg-white px-3 py-2 text-lf-muted"
-                    >
-                      {item.isArchived ? (
-                        <ArchiveRestore className="h-4 w-4" />
-                      ) : (
-                        <Archive className="h-4 w-4" />
-                      )}
-                    </button>
+
+                    {isDeletedModule ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleRecover(item)}
+                          disabled={busyRowId === item._id}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-lf-green-border bg-lf-green-soft px-3 py-2 text-xs font-bold text-lf-green-dark cursor-pointer disabled:opacity-50"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" /> Recover
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPermanentDeleteTarget(item)}
+                          disabled={busyRowId === item._id}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-[#b42318] cursor-pointer disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Delete
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setEditingItem(item)}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-lf-line bg-white px-3 py-2 text-xs font-bold text-lf-navy cursor-pointer"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleArchiveToggle(item)}
+                          disabled={busyRowId === item._id}
+                          aria-label={item.isArchived ? 'Restore enquiry' : 'Archive enquiry'}
+                          className="inline-flex items-center justify-center rounded-lg border border-lf-line bg-white px-3 py-2 text-lf-muted cursor-pointer disabled:opacity-50"
+                        >
+                          {item.isArchived ? (
+                            <ArchiveRestore className="h-4 w-4" />
+                          ) : (
+                            <Archive className="h-4 w-4" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSoftDelete(item)}
+                          disabled={busyRowId === item._id}
+                          aria-label={`Delete enquiry ${item.referenceId}`}
+                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-[#b42318] cursor-pointer disabled:opacity-50"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               ))}
@@ -877,6 +1072,18 @@ export default function EnquiryTableModule({
             showToast('success', `Saved changes to ${editingItem.referenceId}.`);
             await fetchRecords();
           }}
+        />
+      )}
+
+      {/* Permanent Delete Confirmation Modal */}
+      {permanentDeleteTarget && (
+        <PermanentDeleteConfirmModal
+          enquiry={permanentDeleteTarget}
+          isDeleting={isPermanentlyDeleting}
+          onCancel={() => {
+            if (!isPermanentlyDeleting) setPermanentDeleteTarget(null);
+          }}
+          onConfirm={handlePermanentDeleteConfirm}
         />
       )}
     </div>

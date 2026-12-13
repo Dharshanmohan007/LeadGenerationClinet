@@ -190,7 +190,7 @@ export default function Footer() {
                   <strong className="block text-xs font-semibold text-white">
                     Support Hours
                   </strong>
-                  <span>Mon – Sat, 9:30 AM – 6:30 PM IST</span>
+                  <span>Mon – Sat, 10:00 AM – 5:30 PM IST</span>
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
@@ -230,12 +230,12 @@ export default function Footer() {
         </div>
 
         {/* Copyright & Developer Credit Bar */}
-        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/15 pt-6 text-xs text-[#c6d6f6] sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-centre justify-between gap-3 border-t border-white/15 pt-6 text-xs text-[#c6d6f6] sm:flex-row sm:items-center">
           <p>&copy; {currentYear} MUKTIVA. All rights reserved.</p>
-          <p>
+          {/* <p>
             Designed &amp; Developed by{' '}
             <span className="font-semibold text-white">Hunchmind Groups</span>
-          </p>
+          </p> */}
         </div>
       </div>
     </footer>

@@ -123,6 +123,20 @@ export const ROUTE_METADATA = {
     robots: 'noindex, nofollow',
     indexable: false,
   },
+  '/dsa/enquiries/manual': {
+    title: 'Manual Enquiry | MUKTIVA',
+    description: 'MUKTIVA DSA Manual Enquiry workspace.',
+    canonicalPath: '/dsa/enquiries/manual',
+    robots: 'noindex, nofollow',
+    indexable: false,
+  },
+  '/dsa/enquiries/deleted': {
+    title: 'Deleted Enquiry | MUKTIVA',
+    description: 'MUKTIVA DSA Deleted Enquiry recovery and deletion workspace.',
+    canonicalPath: '/dsa/enquiries/deleted',
+    robots: 'noindex, nofollow',
+    indexable: false,
+  },
   '/dsa/notifications': {
     title: 'DSA Notifications | MUKTIVA',
     description: 'MUKTIVA DSA Partner notifications.',
@@ -236,7 +250,9 @@ export function getRouteMetadata(pathname = '/') {
   }
   if (
     normalized.startsWith('/dsa/enquiries/') &&
-    !['website', 'cibil', 'bank-rejected'].includes(normalized.slice('/dsa/enquiries/'.length))
+    !['website', 'cibil', 'bank-rejected', 'manual', 'deleted'].includes(
+      normalized.slice('/dsa/enquiries/'.length)
+    )
   ) {
     return {
       title: 'Enquiry Details | MUKTIVA',

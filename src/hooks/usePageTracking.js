@@ -34,6 +34,8 @@ const ROUTE_TITLE_MAP = {
   '/dsa/enquiries/website': 'MUKTIVA | Website Enquiries',
   '/dsa/enquiries/cibil': 'MUKTIVA | CIBIL Enquiries',
   '/dsa/enquiries/bank-rejected': 'MUKTIVA | Bank Rejected Enquiries',
+  '/dsa/enquiries/manual': 'MUKTIVA | Manual Enquiry',
+  '/dsa/enquiries/deleted': 'MUKTIVA | Deleted Enquiry',
   '/dsa/enquiries/:id': 'MUKTIVA | Enquiry Details',
   '/dsa/notifications': 'MUKTIVA | DSA Notifications',
   '/dsa/profile': 'MUKTIVA | DSA Profile & Settings',

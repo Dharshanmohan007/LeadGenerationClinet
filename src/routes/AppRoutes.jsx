@@ -83,6 +83,12 @@ const DsaCibilEnquiriesPage = lazyRoute(
 const DsaBankRejectedEnquiriesPage = lazyRoute(
   () => import('../pages/dsa/DsaBankRejectedEnquiriesPage')
 );
+const DsaManualEnquiriesPage = lazyRoute(
+  () => import('../pages/dsa/DsaManualEnquiriesPage')
+);
+const DsaDeletedEnquiriesPage = lazyRoute(
+  () => import('../pages/dsa/DsaDeletedEnquiriesPage')
+);
 const DsaEnquiryDetailPage = lazyRoute(
   () => import('../pages/dsa/DsaEnquiryDetailPage')
 );
@@ -188,6 +194,14 @@ export default function AppRoutes() {
             <Route
               path="/dsa/enquiries/bank-rejected"
               element={<DsaBankRejectedEnquiriesPage />}
+            />
+            <Route
+              path="/dsa/enquiries/manual"
+              element={<DsaManualEnquiriesPage />}
+            />
+            <Route
+              path="/dsa/enquiries/deleted"
+              element={<DsaDeletedEnquiriesPage />}
             />
             <Route
               path="/dsa/enquiries/:id"

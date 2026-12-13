@@ -5,11 +5,13 @@ import {
   Ban,
   CheckCircle2,
   Eye,
+  FilePlus2,
   FileSpreadsheet,
   Globe,
   Layers,
   RefreshCw,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import Button from '../../components/common/Button';
 import DsaDashboardCharts from '../../components/dsa/dashboard/DsaDashboardCharts';
@@ -73,6 +75,8 @@ export default function DsaDashboardPage() {
     websiteEnquiries: 0,
     cibilEnquiries: 0,
     bankRejectedEnquiries: 0,
+    manualEnquiries: 0,
+    deletedEnquiries: 0,
     newEnquiries: 0,
     convertedEnquiries: 0,
   };
@@ -103,6 +107,12 @@ export default function DsaDashboardPage() {
       to: '/dsa/enquiries/bank-rejected',
     },
     {
+      label: 'Manual Enquiries',
+      value: kpis.manualEnquiries ?? 0,
+      icon: FilePlus2,
+      to: '/dsa/enquiries/manual',
+    },
+    {
       label: 'New Enquiries',
       value: kpis.newEnquiries,
       icon: Sparkles,
@@ -113,6 +123,12 @@ export default function DsaDashboardPage() {
       value: kpis.convertedEnquiries,
       icon: CheckCircle2,
       to: '/dsa/enquiries/website?status=converted',
+    },
+    {
+      label: 'Deleted Enquiries',
+      value: kpis.deletedEnquiries ?? 0,
+      icon: Trash2,
+      to: '/dsa/enquiries/deleted',
     },
   ];
 
@@ -182,8 +198,8 @@ export default function DsaDashboardPage() {
           </div>
         ) : (
           <>
-            {/* 6 KPI Cards */}
-            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {/* KPI Cards */}
+            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               {kpiCards.map((card) => {
                 const Icon = card.icon;
                 return (
@@ -225,8 +241,8 @@ export default function DsaDashboardPage() {
                     Recent Enquiries
                   </h2>
                   <p className="mt-0.5 text-xs text-lf-muted">
-                    Latest enquiries across Website, CIBIL, and Bank Rejected
-                    channels.
+                    Latest enquiries across Website, CIBIL, Bank Rejected, and
+                    Manual channels.
                   </p>
                 </div>
                 <Link

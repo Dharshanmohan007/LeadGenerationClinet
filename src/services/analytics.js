@@ -19,7 +19,7 @@ const ALLOWED_EVENT_PARAMS = new Set([
 ]);
 
 const SAFE_QUERY_VALUES = {
-  source: new Set(['website', 'cibil', 'bank_rejected']),
+  source: new Set(['website', 'cibil', 'bank_rejected', 'manual', 'deleted']),
   status: new Set([
     'new',
     'contacted',
@@ -36,6 +36,8 @@ const KNOWN_ENQUIRY_CHANNELS = new Set([
   'website',
   'cibil',
   'bank-rejected',
+  'manual',
+  'deleted',
 ]);
 
 const ENV_MEASUREMENT_ID =

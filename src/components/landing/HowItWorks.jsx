@@ -20,17 +20,17 @@ const STEPS = [
   {
     stepNumber: '4',
     title: 'CIBIL consent & PAN',
-    description: 'Review bureau notice before unlocking masked PAN entry.',
+    description: 'Enter your PAN and provide your concern. ',
   },
   {
     stepNumber: '5',
     title: 'Review & submit',
-    description: 'Confirm accuracy & consent to get an official reference ID.',
+    description: 'Confirm accuracy & consent to get loan elegibility',
   },
   {
     stepNumber: '6',
     title: 'Track & upload docs',
-    description: 'Upload documents only if requested after team review.',
+    description: 'Upload documents only if requested after lender review.',
   },
 ];
 

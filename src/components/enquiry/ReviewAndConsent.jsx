@@ -10,6 +10,7 @@ export default function ReviewAndConsent({
   onFieldChange,
   onFieldBlur,
   onEditStep,
+  isDsaManual = false,
 }) {
   const partnerNotice = getPartnerNoticeConfig();
 
@@ -174,24 +175,49 @@ export default function ReviewAndConsent({
             className="mt-1 h-4 w-4 shrink-0 rounded accent-lf-green"
           />
           <span className="text-xs leading-relaxed text-[#40536a] sm:text-sm">
-            I confirm that I am voluntarily submitting this personal loan enquiry.
-            I understand that my information may be used to process this enquiry,
-            may be shared with the specifically identified lending/distribution
-            partner described in the{' '}
-            <Link
-              to="/privacy-policy"
-              className="font-bold text-lf-green-dark underline hover:text-lf-navy"
-            >
-              Privacy Policy
-            </Link>{' '}
-            (and{' '}
-            <Link
-              to="/terms-and-conditions"
-              className="font-bold text-lf-green-dark underline hover:text-lf-navy"
-            >
-              Terms and Conditions
-            </Link>
-            ), and I agree to be contacted regarding my enquiry.
+            {isDsaManual ? (
+              <>
+                I confirm that the customer has voluntarily provided these
+                enquiry details and consented to MUKTIVA processing this
+                personal loan enquiry, sharing it with the specifically
+                identified lending/distribution partner described in the{' '}
+                <Link
+                  to="/privacy-policy"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  Privacy Policy
+                </Link>{' '}
+                (and{' '}
+                <Link
+                  to="/terms-and-conditions"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  Terms and Conditions
+                </Link>
+                ), and being contacted regarding the enquiry.
+              </>
+            ) : (
+              <>
+                I confirm that I am voluntarily submitting this personal loan
+                enquiry. I understand that my information may be used to process
+                this enquiry, may be shared with the specifically identified
+                lending/distribution partner described in the{' '}
+                <Link
+                  to="/privacy-policy"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  Privacy Policy
+                </Link>{' '}
+                (and{' '}
+                <Link
+                  to="/terms-and-conditions"
+                  className="font-bold text-lf-green-dark underline hover:text-lf-navy"
+                >
+                  Terms and Conditions
+                </Link>
+                ), and I agree to be contacted regarding my enquiry.
+              </>
+            )}
           </span>
         </label>
       </FormField>

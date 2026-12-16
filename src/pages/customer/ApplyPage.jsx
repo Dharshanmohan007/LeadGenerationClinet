@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -7,7 +7,6 @@ import {
   Check,
   CheckCircle2,
   FileCheck2,
-  Save,
   ShieldCheck,
 } from 'lucide-react';
 import Button from '../../components/common/Button';
@@ -17,13 +16,15 @@ import Step2PersonalDetails from '../../components/enquiry/Step2PersonalDetails'
 import Step3FinancialDetails from '../../components/enquiry/Step3FinancialDetails';
 import Step4CibilConsentPan from '../../components/enquiry/Step4CibilConsentPan';
 import Step5ReviewSubmit from '../../components/enquiry/Step5ReviewSubmit';
+import {
+  useCustomerApplicationState,
+} from '../../context/CustomerApplicationStateContext';
 import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import {
   trackEnquiryStart,
   trackEnquirySubmit,
 } from '../../services/analytics';
 import {
-  getCustomerDraft,
   saveCustomerDraft,
   submitVerifiedCustomerApplication,
 } from '../../services/customerService';
@@ -149,94 +150,118 @@ export async function submitVerifiedCustomerEnquiry({
 
 export default function ApplyPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const { customer, isAuthenticated } = useCustomerAuth();
+  const {
+    applicationState,
+    saveApplicationState,
+    markOtpVerifiedInWizard,
+    markPolicyReviewed,
+    markPendingFormReturn,
+    resetApplicationState,
+  } = useCustomerApplicationState();
 
   const requestedProduct = searchParams.get('product');
   const validRequestedProduct = PRODUCT_TYPE_OPTIONS.includes(requestedProduct)
     ? requestedProduct
-    : 'Personal Loan';
+    : '';
 
-  const [currentStep, setCurrentStep] = useState(() =>
-    isAuthenticated && customer?.mobileVerified ? 2 : 1
+  const isExplicitRestart = Boolean(location.state?.restartApplication);
+  const canResumeInMemoryState = Boolean(
+    !isExplicitRestart &&
+      applicationState?.hasActiveDraft &&
+      applicationState?.otpVerifiedInWizard &&
+      (!applicationState.activeCustomerMobile ||
+        !customer?.mobile ||
+        applicationState.activeCustomerMobile === customer.mobile)
   );
-  const [formData, setFormData] = useState(() => ({
-    ...INITIAL_CUSTOMER_APPLICATION,
-    productType: validRequestedProduct,
-    mobile: customer?.mobile || '',
-    name: customer?.name || '',
-    email: customer?.email || '',
-    city: customer?.city || '',
-    pincode: customer?.pincode || '',
-  }));
-  const [errors, setErrors] = useState({});
-  const [touched, setTouched] = useState({});
+
+  const [hasVerifiedInThisVisit, setHasVerifiedInThisVisit] = useState(() =>
+    canResumeInMemoryState ? Boolean(applicationState.otpVerifiedInWizard) : false
+  );
+  const [currentStep, setCurrentStep] = useState(() => {
+    if (canResumeInMemoryState && applicationState.currentStep >= 1) {
+      return applicationState.currentStep;
+    }
+    return 1;
+  });
+  const [formData, setFormData] = useState(() => {
+    if (canResumeInMemoryState && applicationState.formData) {
+      return {
+        ...INITIAL_CUSTOMER_APPLICATION,
+        ...applicationState.formData,
+        productType:
+          applicationState.formData.productType || validRequestedProduct,
+        mobile: customer?.mobile || applicationState.formData.mobile || '',
+      };
+    }
+    return {
+      ...INITIAL_CUSTOMER_APPLICATION,
+      productType: validRequestedProduct,
+    };
+  });
+  const [errors, setErrors] = useState(() =>
+    canResumeInMemoryState ? applicationState.errors || {} : {}
+  );
+  const [touched, setTouched] = useState(() =>
+    canResumeInMemoryState ? applicationState.touched || {} : {}
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingDraft, setIsSavingDraft] = useState(false);
-  const [draftNotice, setDraftNotice] = useState('');
   const [apiError, setApiError] = useState('');
 
   const submitInFlightRef = useRef(false);
   const hasTrackedLeadRef = useRef(false);
   const hasTrackedFormStartRef = useRef(false);
+  const handledRestartTokenRef = useRef(null);
   const latestFormDataRef = useRef(formData);
   const idempotencyKeyRef = useRef(
     `mkt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
   );
 
-  // Synchronize authenticated profile & restore non-sensitive draft when session is verified
+  // If user clicks "Apply Now" from the Navbar while already inside `/apply`, restart cleanly from Step 1
   useEffect(() => {
-    let active = true;
-    if (!isAuthenticated || !customer?.mobileVerified) {
-      return undefined;
-    }
-
-    setCurrentStep((prev) => (prev === 1 ? 2 : prev));
-    getCustomerDraft()
-      .then((draft) => {
-        if (!active) return;
-        const d = draft?.draftData || {};
-        const restored = {
-          ...latestFormDataRef.current,
-          mobile: customer.mobile || latestFormDataRef.current.mobile,
-          name: d.name || customer.name || latestFormDataRef.current.name,
-          email: d.email || customer.email || latestFormDataRef.current.email,
-          city: d.city || customer.city || latestFormDataRef.current.city,
-          pincode: d.pincode || customer.pincode || latestFormDataRef.current.pincode,
-          productType: PRODUCT_TYPE_OPTIONS.includes(d.productType)
-            ? d.productType
-            : latestFormDataRef.current.productType,
-          purpose: d.purpose || latestFormDataRef.current.purpose,
-          employment: d.employment || latestFormDataRef.current.employment,
-          company: d.company || latestFormDataRef.current.company,
-          workLocation: d.workLocation || latestFormDataRef.current.workLocation,
-          experience: d.experience || latestFormDataRef.current.experience,
-          income:
-            d.income !== undefined ? String(d.income) : latestFormDataRef.current.income,
-          emi: d.emi !== undefined ? String(d.emi) : latestFormDataRef.current.emi,
-          amount:
-            d.amount !== undefined ? String(d.amount) : latestFormDataRef.current.amount,
-          hasActiveCreditCards:
-            d.hasActiveCreditCards ?? latestFormDataRef.current.hasActiveCreditCards,
-          existingLoanTypes: Array.isArray(d.existingLoanTypes)
-            ? d.existingLoanTypes
-            : latestFormDataRef.current.existingLoanTypes,
-        };
-        latestFormDataRef.current = restored;
-        setFormData(restored);
-        if (Object.keys(d).length > 0) {
-          setDraftNotice('Restored your saved draft progress cleanly (PAN & OTP stay excluded).');
-          if (draft?.currentStep >= 2 && draft?.currentStep <= 4) {
-            setCurrentStep(draft.currentStep);
-          }
-        }
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
+    const token = location.state?.restartApplication;
+    if (!token || handledRestartTokenRef.current === token) return;
+    handledRestartTokenRef.current = token;
+    resetApplicationState();
+    const freshData = {
+      ...INITIAL_CUSTOMER_APPLICATION,
+      productType: validRequestedProduct,
     };
-  }, [isAuthenticated, customer]);
+    latestFormDataRef.current = freshData;
+    setHasVerifiedInThisVisit(false);
+    setCurrentStep(1);
+    setFormData(freshData);
+    setErrors({});
+    setTouched({});
+    setApiError('');
+    hasTrackedFormStartRef.current = false;
+    hasTrackedLeadRef.current = false;
+  }, [location.state?.restartApplication, resetApplicationState, validRequestedProduct]);
+
+  // Synchronize live wizard state (including Step 4/5 PAN & review fields) in memory
+  // so viewing Privacy Policy or Terms and Conditions never erases entered values.
+  useEffect(() => {
+    if (hasTrackedLeadRef.current || !hasVerifiedInThisVisit) return;
+    saveApplicationState({
+      otpVerifiedInWizard: true,
+      activeCustomerMobile: customer?.mobile || formData.mobile || '',
+      currentStep,
+      formData,
+      errors,
+      touched,
+    });
+  }, [
+    currentStep,
+    formData,
+    errors,
+    touched,
+    hasVerifiedInThisVisit,
+    customer?.mobile,
+    saveApplicationState,
+  ]);
 
   function handleFieldChange(fieldName, value) {
     if (!hasTrackedFormStartRef.current) {
@@ -360,7 +385,7 @@ export default function ApplyPage() {
     setIsSubmitting(true);
 
     try {
-      await submitVerifiedCustomerEnquiry({
+      const outcome = await submitVerifiedCustomerEnquiry({
         formData,
         idempotencyKey: idempotencyKeyRef.current,
         trackMetaLeadFn: (params) => {
@@ -370,6 +395,9 @@ export default function ApplyPage() {
         },
         navigateFn: navigate,
       });
+      if (outcome?.submitted) {
+        resetApplicationState();
+      }
     } catch (error) {
       setApiError(
         error?.message ||
@@ -416,7 +444,7 @@ export default function ApplyPage() {
               My Application
             </p>
             <p className="mt-1 px-2 text-xs font-bold text-[#1558D6]">
-              {formData.productType}
+              {formData.productType || 'Loan Application'}
             </p>
 
             <nav aria-label="Application steps" className="mt-3 space-y-1.5">
@@ -481,25 +509,6 @@ export default function ApplyPage() {
               showDesktopPills={false}
             />
 
-            {draftNotice && currentStep >= 2 && (
-              <div
-                role="status"
-                className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-[#C9DCFF] bg-[#EDF6FF] px-4 py-3 text-xs font-bold text-[#102B68]"
-              >
-                <span className="flex items-center gap-2">
-                  <Save className="h-4 w-4 text-[#1558D6]" aria-hidden="true" />
-                  {draftNotice}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setDraftNotice('')}
-                  className="cursor-pointer text-[#1558D6] hover:underline"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
-
             {/* Wizard Surface (.contentbox) */}
             <form
               onSubmit={handleSubmit}
@@ -508,15 +517,31 @@ export default function ApplyPage() {
             >
           {currentStep === 1 && (
             <Step1OtpVerification
-              initialMobile={formData.mobile}
+              initialMobile=""
               purpose="enquiry_verification"
+              allowAuthenticatedSessionSkip={hasVerifiedInThisVisit}
               heading="Step 1: Verify Your 10-Digit Mobile Number"
               subheading="We verify Indian mobile ownership by OTP before saving drafts or creating an enquiry."
               onVerified={(verifiedCustomer) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  mobile: verifiedCustomer?.mobile || prev.mobile,
-                }));
+                const freshData = {
+                  ...INITIAL_CUSTOMER_APPLICATION,
+                  productType: validRequestedProduct,
+                  mobile: verifiedCustomer?.mobile || '',
+                };
+                latestFormDataRef.current = freshData;
+                setFormData(freshData);
+                setErrors({});
+                setTouched({});
+                setHasVerifiedInThisVisit(true);
+                markOtpVerifiedInWizard(verifiedCustomer?.mobile || '');
+                saveApplicationState({
+                  otpVerifiedInWizard: true,
+                  activeCustomerMobile: verifiedCustomer?.mobile || '',
+                  currentStep: 2,
+                  formData: freshData,
+                  errors: {},
+                  touched: {},
+                });
                 setCurrentStep(2);
                 scrollToTop();
               }}
@@ -563,6 +588,19 @@ export default function ApplyPage() {
               onFieldChange={handleFieldChange}
               onFieldBlur={handleFieldBlur}
               onEditStep={handleEditStep}
+              reviewedPolicies={applicationState.reviewedPolicies}
+              onMarkPolicyReviewed={markPolicyReviewed}
+              onBeforeOpenPolicy={() => {
+                saveApplicationState({
+                  activeCustomerMobile: customer?.mobile || formData.mobile || '',
+                  currentStep: 5,
+                  formData,
+                  errors,
+                  touched,
+                  hasPendingFormReturn: true,
+                });
+                markPendingFormReturn(true);
+              }}
             />
           )}
 

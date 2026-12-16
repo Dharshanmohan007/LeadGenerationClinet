@@ -163,6 +163,7 @@ export default function Step2PersonalDetails({
               name="productType"
               value={formData.productType}
               options={PRODUCT_TYPE_OPTIONS}
+              placeholder="Select loan product"
               hasError={Boolean(errors.productType)}
               onChange={(val) => {
                 onFieldChange('productType', val);
@@ -185,6 +186,7 @@ export default function Step2PersonalDetails({
               name="purpose"
               value={formData.purpose}
               options={LOAN_PURPOSE_OPTIONS}
+              placeholder="Select loan purpose"
               hasError={Boolean(errors.purpose)}
               onChange={(val) => {
                 onFieldChange('purpose', val);

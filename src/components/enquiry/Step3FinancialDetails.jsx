@@ -212,6 +212,7 @@ export default function Step3FinancialDetails({
             name="experience"
             value={formData.experience}
             options={WORK_EXPERIENCE_OPTIONS}
+            placeholder="Select work / business vintage"
             hasError={Boolean(errors.experience)}
             onChange={(val) => {
               onFieldChange('experience', val);

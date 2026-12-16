@@ -1,5 +1,9 @@
-import { Link } from 'react-router-dom';
-import { AlertTriangle, Edit3, ShieldCheck } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { AlertTriangle, CheckCircle2, Edit3, Lock, ShieldCheck } from 'lucide-react';
+import {
+  hasReviewedAnyLegalPolicy,
+  useCustomerApplicationState,
+} from '../../context/CustomerApplicationStateContext';
 import { formatINR, formatLoanAmountLabel } from '../../utils/formatters';
 import { maskPanDisplay } from '../../utils/enquiryValidation';
 import { getPartnerNoticeConfig } from '../../utils/partnerNotice';
@@ -12,8 +16,37 @@ export default function Step5ReviewSubmit({
   onFieldChange,
   onFieldBlur,
   onEditStep,
+  reviewedPolicies: reviewedPoliciesProp,
+  onMarkPolicyReviewed: onMarkPolicyReviewedProp,
+  onBeforeOpenPolicy,
 }) {
+  const navigate = useNavigate();
   const partnerNotice = getPartnerNoticeConfig();
+  const { applicationState, markPolicyReviewed, markPendingFormReturn } =
+    useCustomerApplicationState();
+
+  const reviewedPolicies =
+    reviewedPoliciesProp || applicationState.reviewedPolicies;
+  const hasReviewedPolicy = hasReviewedAnyLegalPolicy(reviewedPolicies);
+
+  const saveAndMarkPolicy = (policyKey) => {
+    if (typeof onBeforeOpenPolicy === 'function') {
+      onBeforeOpenPolicy();
+    } else {
+      markPendingFormReturn(true);
+    }
+    (onMarkPolicyReviewedProp || markPolicyReviewed)(policyKey);
+  };
+
+  const handleOpenLegalPolicy = (policyKey) => (event) => {
+    event.stopPropagation();
+    saveAndMarkPolicy(policyKey);
+  };
+
+  const openPolicyOnFirstConsentClick = () => {
+    saveAndMarkPolicy('privacyPolicy');
+    navigate('/privacy-policy', { state: { fromApplyForm: true } });
+  };
 
   const personalItems = [
     { label: 'Full Legal Name', value: formData.name },
@@ -161,16 +194,15 @@ export default function Step5ReviewSubmit({
         </div>
       </div>
 
-      {/* Required General Enquiry Consent Checkbox */}
+      {/* Required General Enquiry Consent Checkbox (TCS / Gov-portal style: first click opens policy) */}
       <FormField
         id="customer-consent"
         label="General Enquiry & Privacy Consent"
         required
         error={errors.consent}
       >
-        <label
-          htmlFor="customer-consent"
-          className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+        <div
+          className={`rounded-2xl border p-4 transition-colors ${
             formData.consent
               ? 'border-[#BCE6C6] bg-[#E9F8ED]'
               : errors.consent
@@ -178,39 +210,89 @@ export default function Step5ReviewSubmit({
                 : 'border-[#E5EDF7] bg-white hover:border-[#1558D6]'
           }`}
         >
-          <input
-            id="customer-consent"
-            name="consent"
-            type="checkbox"
-            checked={Boolean(formData.consent)}
-            onChange={(e) => {
-              onFieldChange('consent', e.target.checked);
-              onFieldBlur('consent');
-            }}
-            aria-invalid={Boolean(errors.consent)}
-            aria-describedby={errors.consent ? 'customer-consent-error' : undefined}
-            className="mt-1 h-4 w-4 shrink-0 accent-[#17852E] cursor-pointer"
-          />
-          <span className="text-xs leading-relaxed text-[#172B4D] sm:text-sm">
-            I confirm that the information submitted is accurate and voluntarily
-            consent to MUKTIVA contacting me and processing this personal loan
-            enquiry in accordance with the{' '}
-            <Link
-              to="/privacy-policy"
-              className="font-bold text-[#1558D6] underline hover:text-[#102B68]"
-            >
-              Privacy Policy
-            </Link>{' '}
-            and{' '}
-            <Link
-              to="/terms-and-conditions"
-              className="font-bold text-[#1558D6] underline hover:text-[#102B68]"
-            >
-              Terms and Conditions
-            </Link>
-            .
-          </span>
-        </label>
+          <label
+            htmlFor="customer-consent"
+            className="flex cursor-pointer items-start gap-3"
+          >
+            <input
+              id="customer-consent"
+              name="consent"
+              type="checkbox"
+              checked={Boolean(formData.consent)}
+              onClick={(e) => {
+                if (!hasReviewedPolicy && !formData.consent) {
+                  e.preventDefault();
+                  openPolicyOnFirstConsentClick();
+                }
+              }}
+              onChange={(e) => {
+                if (!hasReviewedPolicy && e.target.checked) {
+                  openPolicyOnFirstConsentClick();
+                  return;
+                }
+                onFieldChange('consent', e.target.checked);
+                onFieldBlur('consent');
+              }}
+              aria-invalid={Boolean(errors.consent)}
+              aria-describedby={
+                errors.consent ? 'customer-consent-error' : 'customer-consent-policy-hint'
+              }
+              className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#17852E]"
+            />
+            <span className="text-xs leading-relaxed text-[#172B4D] sm:text-sm">
+              I confirm that the information submitted is accurate and voluntarily
+              consent to MUKTIVA contacting me and processing this personal loan
+              enquiry in accordance with the{' '}
+              <Link
+                to="/privacy-policy"
+                state={{ fromApplyForm: true }}
+                onClick={handleOpenLegalPolicy('privacyPolicy')}
+                className="font-bold text-[#1558D6] underline hover:text-[#102B68]"
+              >
+                Privacy Policy
+              </Link>
+              {reviewedPolicies?.privacyPolicy && (
+                <span className="ml-1 inline-block rounded bg-[#E9F8ED] px-1.5 py-0.5 text-[11px] font-bold text-[#17852E]">
+                  Viewed
+                </span>
+              )}{' '}
+              and{' '}
+              <Link
+                to="/terms-and-conditions"
+                state={{ fromApplyForm: true }}
+                onClick={handleOpenLegalPolicy('termsAndConditions')}
+                className="font-bold text-[#1558D6] underline hover:text-[#102B68]"
+              >
+                Terms and Conditions
+              </Link>
+              {reviewedPolicies?.termsAndConditions && (
+                <span className="ml-1 inline-block rounded bg-[#E9F8ED] px-1.5 py-0.5 text-[11px] font-bold text-[#17852E]">
+                  Viewed
+                </span>
+              )}
+              .
+            </span>
+          </label>
+
+          <p
+            id="customer-consent-policy-hint"
+            className={`mt-2.5 flex items-center gap-1.5 pl-7 text-xs font-medium ${
+              hasReviewedPolicy ? 'text-[#17852E]' : 'text-[#52627E]'
+            }`}
+          >
+            {hasReviewedPolicy ? (
+              <>
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Policy document reviewed. Click the box above to confirm your consent.
+              </>
+            ) : (
+              <>
+                <Lock className="h-3.5 w-3.5 shrink-0 text-[#1558D6]" aria-hidden="true" />
+                Clicking this consent box opens our Privacy Policy and Terms first before enabling consent.
+              </>
+            )}
+          </p>
+        </div>
       </FormField>
 
       {/* Non-Lender Final Decision Disclaimer */}

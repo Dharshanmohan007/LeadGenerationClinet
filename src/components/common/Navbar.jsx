@@ -53,6 +53,12 @@ export default function Navbar() {
     }
   }
 
+  function handleApplyNowClick(event) {
+    event.preventDefault();
+    setMobileMenuOpen(false);
+    navigate('/apply', { state: { restartApplication: Date.now() } });
+  }
+
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5EDF7] bg-white/96 text-[#102B68] backdrop-blur-md shadow-[0_3px_18px_rgba(20,55,110,0.04)]">
       <nav
@@ -75,7 +81,13 @@ export default function Navbar() {
               item.sectionId === 'home'
                 ? location.pathname === '/' && !location.hash
                 : location.hash === `#${item.sectionId}`;
-            return (
+            function handleApplyNowClick(event) {
+    event.preventDefault();
+    setMobileMenuOpen(false);
+    navigate('/apply', { state: { restartApplication: Date.now() } });
+  }
+
+  return (
               <Link
                 key={item.label}
                 to={item.sectionId === 'home' ? '/' : `/#${item.sectionId}`}
@@ -98,7 +110,7 @@ export default function Navbar() {
             <FileCheck2 className="h-4 w-4 text-[#1558D6]" aria-hidden="true" />
             Track Application
           </Button>
-          <Button to="/apply" size="md">
+          <Button to="/apply" onClick={handleApplyNowClick} size="md">
             Apply Now
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -106,7 +118,12 @@ export default function Navbar() {
 
         {/* Mobile Actions */}
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
-          <Button to="/apply" size="sm" className="whitespace-nowrap">
+          <Button
+            to="/apply"
+            onClick={handleApplyNowClick}
+            size="sm"
+            className="whitespace-nowrap"
+          >
             Apply Now
           </Button>
           <button
@@ -159,7 +176,7 @@ export default function Navbar() {
               to="/apply"
               fullWidth
               size="md"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={handleApplyNowClick}
             >
               Apply Now
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

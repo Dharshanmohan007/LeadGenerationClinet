@@ -37,7 +37,7 @@ export default function HeroSection() {
   return (
     <section
       id="home"
-      className="hero-surface-bg relative overflow-hidden pb-10 pt-8 sm:pb-12 sm:pt-12 lg:pt-14"
+      className="hero-surface-bg relative overflow-hidden pb-10 pt-8 sm:pb-14 sm:pt-10 lg:pt-12"
     >
       {/* Subtle soft-blue bottom wave arch */}
       <div
@@ -110,60 +110,65 @@ export default function HeroSection() {
           </div>
 
           {/* Right Mobile Mockup + Yellow Circle + Separated Service Chips matching Image 1 */}
-          <div className="relative flex min-h-[400px] flex-col items-center justify-center sm:min-h-[430px] sm:flex-row sm:gap-6 lg:col-span-6 lg:justify-center">
-            {/* Large Yellow Circle positioned behind right side of phone & floating service cards */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-[58%] top-1/2 h-[330px] w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFCF28] opacity-95 sm:left-[62%] sm:h-[395px] sm:w-[395px]"
-            />
-
-            {/* Sleek White Phone Mockup matching Image 1 proportions */}
-            <div className="relative z-10 flex h-[372px] w-[224px] shrink-0 flex-col items-center rounded-[38px] border-[7px] border-[#1A202C] bg-white px-4 pb-5 pt-10 text-center shadow-[0_22px_50px_rgba(20,50,100,0.18)] sm:h-[392px] sm:w-[232px]">
-              {/* Top Phone Notch */}
+          <div className="relative flex justify-center lg:col-span-6 lg:justify-end">
+            <div className="relative flex w-full flex-col items-center sm:w-auto">
+              {/* Large Yellow Circle extending above phone top bezel and framing right service cards */}
               <div
                 aria-hidden="true"
-                className="absolute left-1/2 top-1.5 h-3.5 w-[74px] -translate-x-1/2 rounded-b-xl bg-[#151B25]"
+                className="pointer-events-none absolute left-1/2 top-1 h-[304px] w-[304px] -translate-x-1/2 rounded-full bg-[#FFCF28] opacity-95 sm:left-auto sm:right-[-18px] sm:top-0 sm:h-[416px] sm:w-[416px] sm:translate-x-0"
               />
 
-              <div className="mb-7 mt-1 flex justify-center">
-                <BrandLogo size="sm" surface="light" showTagline={false} />
-              </div>
-
-              {/* Crisp white-center emerald ring checkmark matching Image 1 */}
-              <div className="mb-4 flex h-[76px] w-[76px] items-center justify-center rounded-full border-[5px] border-[#22C55E] bg-white text-[#22C55E]">
-                <Check className="h-9 w-9 stroke-[2.25]" aria-hidden="true" />
-              </div>
-
-              <h2 className="text-[21px] font-extrabold leading-[1.18] text-[#102B68]">
-                Application
-                <br />
-                Journey
-              </h2>
-
-              <Link
-                to="/customer/login"
-                className="mt-auto block w-full rounded-xl bg-[#EAF4FF] px-3 py-2.5 text-xs font-extrabold text-[#1558D6] transition-colors hover:bg-[#DCEEFF]"
-              >
-                Track your application
-              </Link>
-            </div>
-
-            {/* Service Chips separated cleanly to the right of phone (no overlap!) */}
-            <div className="relative z-20 mt-4 grid w-full grid-cols-2 gap-2.5 sm:mt-0 sm:flex sm:w-[222px] sm:flex-col sm:gap-3">
-              {HERO_SERVICE_CHIPS.map((chip) => {
-                const Icon = chip.icon;
-                return (
+              {/* Phone + Cards row offset downward inside stage so yellow circle rises above phone & phone extends below circle */}
+              <div className="relative z-10 flex w-full flex-col items-center pt-7 sm:w-auto sm:flex-row sm:items-center sm:gap-10 sm:pt-[70px] lg:gap-10 xl:gap-14">
+                {/* Sleek White Phone Mockup matching Image 1 proportions */}
+                <div className="relative z-10 flex h-[354px] w-[208px] shrink-0 flex-col items-center rounded-[34px] border-[5px] border-[#1A202C] bg-white px-4 pb-5 pt-9 text-center shadow-[0_22px_50px_rgba(20,50,100,0.18)] sm:h-[400px] sm:w-[228px] sm:rounded-[38px] sm:border-[6px] sm:pt-10">
+                  {/* Top Phone Notch */}
                   <div
-                    key={chip.label}
-                    className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-[#EDF2FA] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#102B68] shadow-[0_10px_24px_rgba(26,66,130,0.09)] sm:px-4 sm:py-3 sm:text-[13px]"
-                  >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EDF5FF] text-[#1558D6]">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="leading-snug">{chip.label}</span>
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-1.5 h-3.5 w-[76px] -translate-x-1/2 rounded-b-xl bg-[#151B25]"
+                  />
+
+                  <div className="mb-6 mt-1 flex justify-center sm:mb-7">
+                    <BrandLogo size="sm" surface="light" showTagline={false} />
                   </div>
-                );
-              })}
+
+                  {/* Crisp white-center emerald ring checkmark matching Image 1 */}
+                  <div className="mb-4 flex h-[70px] w-[70px] items-center justify-center rounded-full border-[5px] border-[#22C55E] bg-white text-[#22C55E] sm:h-[76px] sm:w-[76px]">
+                    <Check className="h-8 w-8 stroke-[2.25] sm:h-9 sm:w-9" aria-hidden="true" />
+                  </div>
+
+                  <h2 className="text-[20px] font-extrabold leading-[1.18] text-[#102B68] sm:text-[21px]">
+                    Application
+                    <br />
+                    Journey
+                  </h2>
+
+                  <Link
+                    to="/customer/login"
+                    className="mt-auto block w-full rounded-xl bg-[#EAF4FF] px-3 py-2.5 text-xs font-extrabold text-[#1558D6] transition-colors hover:bg-[#DCEEFF]"
+                  >
+                    Track your application
+                  </Link>
+                </div>
+
+                {/* Service Chips separated cleanly to the right of phone */}
+                <div className="relative z-20 mt-5 grid w-full grid-cols-2 gap-2.5 sm:mt-0 sm:flex sm:w-[208px] sm:flex-col sm:gap-3.5">
+                  {HERO_SERVICE_CHIPS.map((chip) => {
+                    const Icon = chip.icon;
+                    return (
+                      <div
+                        key={chip.label}
+                        className="flex min-h-[54px] items-center gap-3 rounded-2xl border border-[#EDF2FA] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#102B68] shadow-[0_10px_24px_rgba(26,66,130,0.09)] sm:px-4 sm:py-3 sm:text-[13px]"
+                      >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EDF5FF] text-[#1558D6]">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="leading-snug">{chip.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>

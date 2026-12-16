@@ -21,9 +21,9 @@ export default function Footer() {
               <BrandLogo size="md" lazy surface="dark" />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-[#c6d6f6]">
-              Connecting personal loan seekers across India with relevant lending
-              and distribution partners through a simple, OTP-verified enquiry
-              and document workflow.
+              Bridging personal loan applicants across India with trusted
+              lending and distribution partners via a streamlined,
+              OTP-authenticated enquiry and guided documentation process.
             </p>
           </div>
 
@@ -220,11 +220,12 @@ export default function Footer() {
               <strong className="font-semibold text-white">
                 Important Disclaimer:{' '}
               </strong>
-              MUKTIVA is an enquiry and referral platform, not a bank, NBFC, or
-              direct lending institution. Submitting an enquiry does not
-              guarantee loan eligibility or approval. Final terms, interest
-              rates, credit evaluation, and loan decisions rest solely with the
-              relevant lending partner.
+              MUKTIVA operates strictly as a loan enquiry and partner-referral
+              service and is not a bank, NBFC, or direct lender. Lodging an
+              enquiry does not assure loan eligibility or sanction. Credit
+              assessment, applicable interest rates, final loan terms, and
+              disbursement decisions are determined exclusively by the
+              respective lending partner.
             </p>
           </div>
         </div>

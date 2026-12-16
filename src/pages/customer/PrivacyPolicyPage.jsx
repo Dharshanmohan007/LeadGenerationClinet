@@ -1,12 +1,17 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowLeft,
   ExternalLink,
   Shield,
   SlidersHorizontal,
 } from 'lucide-react';
 import Button from '../../components/common/Button';
+import {
+  PolicyBottomReturnBanner,
+  PolicyTopBackButton,
+} from '../../components/common/PolicyReturnAction';
+import { useCustomerApplicationState } from '../../context/CustomerApplicationStateContext';
 import { usePrivacyConsent } from '../../context/PrivacyConsentContext';
 import { PRIVACY_POLICY_VERSION } from '../../services/privacyConsent';
 import { getPartnerNoticeConfig } from '../../utils/partnerNotice';
@@ -20,17 +25,27 @@ const GOOGLE_PRIVACY_POLICY_URL = sanitizeExternalUrl(
 );
 
 export default function PrivacyPolicyPage() {
+  const location = useLocation();
   const partnerNotice = getPartnerNoticeConfig();
   const { openPreferences, isAccepted, isWithdrawn, decision, analyticsEnabled } =
     usePrivacyConsent();
+  const { applicationState, markPolicyReviewed } =
+    useCustomerApplicationState();
+
+  const cameFromApplyForm = Boolean(
+    location.state?.fromApplyForm || applicationState?.hasPendingFormReturn
+  );
+
+  useEffect(() => {
+    if (cameFromApplyForm) {
+      markPolicyReviewed('privacyPolicy');
+    }
+  }, [cameFromApplyForm, markPolicyReviewed]);
 
   return (
     <div className="bg-lf-bg py-12 sm:py-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <Button to="/" variant="ghost" size="sm" className="mb-6 -ml-2">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Home
-        </Button>
+        <PolicyTopBackButton />
 
         <article className="rounded-[18px] border border-lf-line bg-white p-6 shadow-[0_18px_55px_rgba(16,37,65,0.09)] sm:p-10">
           <div className="flex items-center gap-3">
@@ -384,6 +399,8 @@ export default function PrivacyPolicyPage() {
               </p>
             </section>
           </div>
+
+          <PolicyBottomReturnBanner policyName="Privacy Policy" />
         </article>
       </div>
     </div>

@@ -89,9 +89,10 @@ export default function HowItWorks() {
             <strong className="font-extrabold text-[#102B68]">
               Honest Process Notice:{' '}
             </strong>
-            Document uploads stay locked until our team reviews your enquiry and
-            specifically requests a document type. Submitting an enquiry does
-            not run an unauthorised credit pull or guarantee loan approval.
+            Your document upload options remain disabled until our review team
+            evaluates your enquiry and specifies which documents are required.
+            Filing an enquiry will never trigger an unauthorised credit check,
+            nor does it constitute a loan approval guarantee.
           </p>
         </div>
       </div>

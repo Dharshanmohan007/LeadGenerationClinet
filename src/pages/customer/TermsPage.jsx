@@ -1,18 +1,33 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeft, FileText } from 'lucide-react';
-import Button from '../../components/common/Button';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { FileText } from 'lucide-react';
+import {
+  PolicyBottomReturnBanner,
+  PolicyTopBackButton,
+} from '../../components/common/PolicyReturnAction';
+import { useCustomerApplicationState } from '../../context/CustomerApplicationStateContext';
 import { getPartnerNoticeConfig } from '../../utils/partnerNotice';
 
 export default function TermsPage() {
+  const location = useLocation();
   const partnerNotice = getPartnerNoticeConfig();
+  const { applicationState, markPolicyReviewed } =
+    useCustomerApplicationState();
+
+  const cameFromApplyForm = Boolean(
+    location.state?.fromApplyForm || applicationState?.hasPendingFormReturn
+  );
+
+  useEffect(() => {
+    if (cameFromApplyForm) {
+      markPolicyReviewed('termsAndConditions');
+    }
+  }, [cameFromApplyForm, markPolicyReviewed]);
 
   return (
     <div className="bg-lf-bg py-12 sm:py-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <Button to="/" variant="ghost" size="sm" className="mb-6 -ml-2">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Home
-        </Button>
+        <PolicyTopBackButton />
 
         <article className="rounded-[18px] border border-lf-line bg-white p-6 shadow-[0_18px_55px_rgba(16,37,65,0.09)] sm:p-10">
           <div className="flex items-center gap-3">
@@ -67,6 +82,7 @@ export default function TermsPage() {
                 our{' '}
                 <Link
                   to="/privacy-policy"
+                  state={{ fromApplyForm: cameFromApplyForm }}
                   className="font-bold text-lf-green-dark underline hover:text-lf-navy"
                 >
                   Privacy Policy
@@ -127,6 +143,8 @@ export default function TermsPage() {
               </p>
             </section>
           </div>
+
+          <PolicyBottomReturnBanner policyName="Terms and Conditions" />
         </article>
       </div>
     </div>

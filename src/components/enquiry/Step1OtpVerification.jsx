@@ -13,19 +13,27 @@ import { validateCustomerField } from '../../utils/enquiryValidation';
 import Button from '../common/Button';
 import FormField from './FormField';
 
+export const getOtpDispatchMessage = (data, fallbackMobile = '') =>
+  data?.deliveryMode === 'local_dev' || data?.deliveryMode === 'development_stub'
+    ? 'Development OTP generated. Check your local backend terminal.'
+    : `A 6-digit verification OTP has been dispatched to ${data?.mobileMasked || fallbackMobile}.`;
+
 export default function Step1OtpVerification({
   initialMobile = '',
   purpose = 'customer_login',
   heading = 'Step 1: Verify Your Mobile Number',
   subheading = 'Enter your 10-digit Indian mobile number to receive a one-time password.',
+  allowAuthenticatedSessionSkip = true,
   onVerified,
   onSkipNext,
 }) {
   const { customer, isAuthenticated, sendOtp, verifyOtp, logoutCustomer } =
     useCustomerAuth();
 
-  const [mobile, setMobile] = useState(
-    () => customer?.mobile || initialMobile || ''
+  const [mobile, setMobile] = useState(() =>
+    allowAuthenticatedSessionSkip
+      ? customer?.mobile || initialMobile || ''
+      : initialMobile || ''
   );
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -77,11 +85,7 @@ export default function Step1OtpVerification({
       setChallengeMeta(data);
       setResendCooldown(Number(data?.resendCooldownSeconds || 60));
       setOtpCode('');
-      setStatusMessage(
-        data?.deliveryMode === 'development_stub'
-          ? `OTP generated cleanly for ${data.mobileMasked} in development verification mode.`
-          : `A 6-digit verification OTP has been dispatched to ${data?.mobileMasked || mobile}.`
-      );
+      setStatusMessage(getOtpDispatchMessage(data, mobile));
     } catch (error) {
       if (error?.retryAfterSeconds) {
         setResendCooldown(Number(error.retryAfterSeconds));
@@ -115,6 +119,12 @@ export default function Step1OtpVerification({
       setStatusMessage('Mobile number verified securely.');
       onVerified?.(verifiedCustomer);
     } catch (error) {
+      if (
+        error?.errorCode === 'OTP_MAX_ATTEMPTS' ||
+        error?.errorCode === 'OTP_EXPIRED'
+      ) {
+        setOtpCode('');
+      }
       setStatusError(
         error?.message || 'OTP verification failed. Please verify the code and try again.'
       );
@@ -133,7 +143,7 @@ export default function Step1OtpVerification({
     setStatusMessage('');
   }
 
-  if (isAuthenticated && customer?.mobileVerified) {
+  if (allowAuthenticatedSessionSkip && isAuthenticated && customer?.mobileVerified) {
     return (
       <div className="space-y-6">
         <div className="border-b border-[#E5EDF7] pb-4">

@@ -83,7 +83,7 @@ export default function Step1OtpVerification({
       const data = await sendOtp({ mobile, purpose });
       setOtpSent(true);
       setChallengeMeta(data);
-      setResendCooldown(Number(data?.resendCooldownSeconds || 60));
+      setResendCooldown(Number(data?.resendCooldownSeconds ?? 60));
       setOtpCode('');
       setStatusMessage(getOtpDispatchMessage(data, mobile));
     } catch (error) {
